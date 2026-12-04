@@ -1,0 +1,3072 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>AMBIT // Y2K Circuit & Wiring Studio</title>
+
+  <!-- Tailwind CSS for responsive layout & utilities -->
+  <script src="https://cdn.tailwindcss.com"></script>
+
+  <!-- Tone.js for Y2K sound effects & live Piezo Buzzer synthesis -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/tone/14.8.49/Tone.js"></script>
+
+  <!-- MediaPipe Hands for real-time Computer Vision hand-gesture circuit building -->
+  <script src="https://cdn.jsdelivr.net/npm/@mediapipe/hands/hands.js" crossorigin="anonymous"></script>
+  <script src="https://cdn.jsdelivr.net/npm/@mediapipe/camera_utils/camera_utils.js" crossorigin="anonymous"></script>
+
+  <!-- Y2K Retro-Futuristic Typography -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Orbitron:wght@500;700;900&family=VT323&display=swap" rel="stylesheet" />
+
+  <style>
+    /* ==========================================================================
+       Y2K CYAN & PINK DUAL-THEME DESIGN TOKENS (LIGHT & DARK MODES)
+       ========================================================================== */
+    :root[data-theme="light"] {
+      --bg-gradient: radial-gradient(circle at 12% 18%, rgba(255, 105, 180, 0.28) 0%, transparent 45%),
+                     radial-gradient(circle at 88% 82%, rgba(0, 229, 255, 0.32) 0%, transparent 48%),
+                     linear-gradient(135deg, #fff0f7 0%, #e6fbff 52%, #ffe8f5 100%);
+      --panel-bg: rgba(255, 255, 255, 0.78);
+      --panel-strong: rgba(255, 255, 255, 0.92);
+      --canvas-bg: rgba(248, 253, 255, 0.85);
+      --grid-line: rgba(0, 188, 212, 0.16);
+      --grid-dot: rgba(255, 20, 147, 0.25);
+      --text-primary: #14162b;
+      --text-secondary: #4a4e69;
+      --cyan-main: #00b8d4;
+      --cyan-bright: #00e5ff;
+      --pink-main: #ff1493;
+      --pink-bright: #ff69b4;
+      --border-color: rgba(0, 184, 212, 0.45);
+      --border-pink: rgba(255, 20, 147, 0.45);
+      --chrome-shadow: 0 8px 32px rgba(255, 20, 147, 0.14), 0 2px 10px rgba(0, 184, 212, 0.18), inset 0 1px 1px rgba(255,255,255,0.9);
+      --pill-bg: linear-gradient(180deg, #ffffff 0%, #e0f7fa 100%);
+    }
+
+    :root[data-theme="dark"] {
+      --bg-gradient: radial-gradient(circle at 15% 20%, rgba(255, 0, 128, 0.24) 0%, transparent 45%),
+                     radial-gradient(circle at 85% 80%, rgba(0, 240, 255, 0.22) 0%, transparent 50%),
+                     linear-gradient(135deg, #090617 0%, #0b1629 50%, #170821 100%);
+      --panel-bg: rgba(16, 18, 38, 0.80);
+      --panel-strong: rgba(20, 24, 48, 0.94);
+      --canvas-bg: rgba(10, 14, 30, 0.88);
+      --grid-line: rgba(0, 240, 255, 0.12);
+      --grid-dot: rgba(255, 42, 133, 0.30);
+      --text-primary: #f4f7ff;
+      --text-secondary: #a5b4fc;
+      --cyan-main: #00f0ff;
+      --cyan-bright: #67f7ff;
+      --pink-main: #ff2a85;
+      --pink-bright: #ff77b7;
+      --border-color: rgba(0, 240, 255, 0.42);
+      --border-pink: rgba(255, 42, 133, 0.48);
+      --chrome-shadow: 0 10px 36px rgba(0, 0, 0, 0.55), 0 0 18px rgba(0, 240, 255, 0.16), inset 0 1px 1px rgba(255,255,255,0.12);
+      --pill-bg: linear-gradient(180deg, #1b2244 0%, #11152c 100%);
+    }
+
+    * {
+      box-sizing: border-box;
+      user-select: none;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      font-family: 'Inter', sans-serif;
+      background: var(--bg-gradient);
+      color: var(--text-primary);
+      min-height: 100vh;
+      overflow-x: hidden;
+      transition: background 0.35s ease, color 0.3s ease;
+    }
+
+    .font-y2k {
+      font-family: 'Orbitron', sans-serif;
+    }
+
+    .font-pixel {
+      font-family: 'VT323', monospace;
+    }
+
+    /* Y2K Glossy Frosted Window */
+    .y2k-window {
+      background: var(--panel-bg);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      border: 1.5px solid var(--border-color);
+      box-shadow: var(--chrome-shadow);
+    }
+
+    .y2k-window-pink {
+      background: var(--panel-bg);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      border: 1.5px solid var(--border-pink);
+      box-shadow: var(--chrome-shadow);
+    }
+
+    /* Y2K Glossy Bubble Button */
+    .y2k-btn {
+      background: var(--pill-bg);
+      border: 1.5px solid var(--border-color);
+      box-shadow: 0 3px 0 rgba(0, 184, 212, 0.35), inset 0 1px 1px rgba(255,255,255,0.5);
+      transition: transform 0.12s ease, box-shadow 0.12s ease, border-color 0.2s ease;
+    }
+    .y2k-btn:hover {
+      transform: translateY(-1px);
+      border-color: var(--pink-main);
+      box-shadow: 0 4px 12px rgba(255, 20, 147, 0.28), inset 0 1px 1px rgba(255,255,255,0.7);
+    }
+    .y2k-btn:active {
+      transform: translateY(1px);
+    }
+
+    .y2k-btn-primary {
+      background: linear-gradient(135deg, #ff1493 0%, #ff5ca8 50%, #00d4ff 100%);
+      color: #ffffff;
+      border: 1.5px solid rgba(255, 255, 255, 0.75);
+      box-shadow: 0 4px 16px rgba(255, 20, 147, 0.38), inset 0 1px 2px rgba(255,255,255,0.75);
+      text-shadow: 0 1px 2px rgba(0,0,0,0.3);
+    }
+    .y2k-btn-primary:hover {
+      filter: brightness(1.06);
+      transform: translateY(-1px);
+    }
+
+    .y2k-btn-cyan {
+      background: linear-gradient(135deg, #00b8d4 0%, #00e5ff 100%);
+      color: #061320;
+      font-weight: 700;
+      border: 1.5px solid rgba(255, 255, 255, 0.8);
+      box-shadow: 0 4px 14px rgba(0, 229, 255, 0.35);
+    }
+
+    /* Breadboard / Schematic Canvas Grid */
+    .circuit-grid {
+      background-color: var(--canvas-bg);
+      background-image:
+        radial-gradient(var(--grid-dot) 1.5px, transparent 1.5px),
+        linear-gradient(to right, var(--grid-line) 1px, transparent 1px),
+        linear-gradient(to bottom, var(--grid-line) 1px, transparent 1px);
+      background-size: 24px 24px, 24px 24px, 24px 24px;
+    }
+
+    /* Subtle CRT scanline overlay for authentic Y2K cyber aesthetic */
+    .y2k-scanlines::after {
+      content: "";
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      background: repeating-linear-gradient(
+        to bottom,
+        transparent 0px,
+        transparent 3px,
+        rgba(0, 229, 255, 0.025) 4px
+      );
+      z-index: 60;
+    }
+
+    /* AI Agent Orbital Ring Animation */
+    @keyframes spinSlow {
+      0% { transform: rotate(0deg); }
+      100% { transform: rotate(360deg); }
+    }
+    .agent-orbit {
+      animation: spinSlow 9s linear infinite;
+    }
+
+    @keyframes pulseGlow {
+      0%, 100% { box-shadow: 0 0 14px rgba(255, 20, 147, 0.55), 0 0 26px rgba(0, 229, 255, 0.45); }
+      50% { box-shadow: 0 0 24px rgba(0, 229, 255, 0.8), 0 0 36px rgba(255, 20, 147, 0.75); }
+    }
+    .agent-avatar-glow {
+      animation: pulseGlow 3s ease-in-out infinite;
+    }
+
+    /* Custom Scrollbars */
+    ::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    ::-webkit-scrollbar-track {
+      background: transparent;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: linear-gradient(180deg, var(--pink-main), var(--cyan-main));
+      border-radius: 9999px;
+    }
+  </style>
+</head>
+<body class="y2k-scanlines flex flex-col justify-between min-h-screen">
+
+  <!-- ==========================================================================
+       TOP Y2K OS HEADER BAR
+       ========================================================================== -->
+  <header class="w-full px-3 sm:px-6 pt-3 pb-2 z-30">
+    <div class="max-w-7xl mx-auto y2k-window rounded-2xl px-4 py-2.5 flex flex-wrap items-center justify-between gap-3">
+      <!-- Brand Identity -->
+      <div class="flex items-center gap-3">
+        <div class="w-10 h-10 rounded-2xl flex items-center justify-center bg-gradient-to-br from-pink-500 via-fuchsia-500 to-cyan-400 text-white shadow-md border border-white/70">
+          <!-- Y2K Sparkle / Circuit Emblem SVG -->
+          <svg class="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+            <path d="M13 2L3 14h9l-1 8 10-12h-9l1-8z" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+        </div>
+        <div>
+          <div class="flex items-center gap-2">
+            <h1 class="font-y2k font-black text-xl sm:text-2xl tracking-wider bg-gradient-to-r from-pink-500 via-fuchsia-500 to-cyan-400 bg-clip-text text-transparent">
+              AMBIT
+            </h1>
+            <span class="font-pixel text-sm px-2 py-0.5 rounded-full bg-cyan-500/20 border border-cyan-400/50 text-cyan-600 dark:text-cyan-300">
+              OS v2.000
+            </span>
+          </div>
+          <p class="text-xs opacity-75 hidden sm:block">Cyber-Physical Circuit Boarding &amp; Electrical Wiring Studio</p>
+        </div>
+      </div>
+
+      <!-- Current Mission Pill -->
+      <div class="flex-1 min-w-[210px] max-w-md mx-auto">
+        <div class="y2k-window-pink rounded-xl px-3 py-1.5 flex items-center justify-between gap-2">
+          <div class="truncate">
+            <div class="flex items-center gap-1.5">
+              <span class="inline-block w-2 h-2 rounded-full bg-pink-500 animate-ping"></span>
+              <span id="missionBadge" class="font-y2k text-[10px] font-bold uppercase tracking-widest text-pink-500">MISSION 01 / 06</span>
+            </div>
+            <p id="missionShortTitle" class="text-xs sm:text-sm font-semibold truncate">Light up LED A with a closed loop</p>
+          </div>
+          <button onclick="openMissionsModal()" class="y2k-btn rounded-lg px-2.5 py-1 text-xs font-y2k font-bold shrink-0">
+            TASKS
+          </button>
+        </div>
+      </div>
+
+      <!-- Action Controls: Tour Guide, Sound, Theme Toggle -->
+      <div class="flex items-center gap-2 flex-wrap">
+        <!-- Walkthrough Guide Trigger -->
+        <button onclick="startTour(true)" class="y2k-btn rounded-xl px-3 py-1.5 text-xs font-y2k font-bold flex items-center gap-1">
+          <span class="text-cyan-500">?</span>
+          <span class="hidden sm:inline">GUIDE</span>
+        </button>
+
+        <!-- Audio Toggle -->
+        <button id="soundToggleBtn" onclick="toggleAudio()" class="y2k-btn rounded-xl px-2.5 py-1.5 text-xs font-y2k font-bold" title="Toggle Y2K Synth & Buzzer Audio">
+          🔊
+        </button>
+
+        <!-- Light / Dark Y2K Theme Toggle -->
+        <button id="themeToggleBtn" onclick="toggleTheme()" class="y2k-btn-cyan rounded-xl px-3 py-1.5 text-xs font-y2k font-bold flex items-center gap-1.5">
+          <span id="themeIcon">🌙</span>
+          <span id="themeLabel">DARK</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- ==========================================================================
+       MAIN WORKSPACE: COMPONENT PALETTE + INTERACTIVE CIRCUIT BOARD / CV VIEW
+       ========================================================================== -->
+  <main class="flex-1 w-full max-w-7xl mx-auto px-3 sm:px-6 py-2 flex flex-col lg:flex-row gap-3 z-20">
+
+    <!-- LEFT SIDEBAR: WIRE TYPES & ELECTRICAL COMPONENTS PALETTE -->
+    <aside class="w-full lg:w-72 y2k-window rounded-3xl p-3.5 flex flex-col gap-3 shrink-0">
+      <div class="flex items-center justify-between border-b border-cyan-400/30 pb-2">
+        <span class="font-y2k text-xs font-bold tracking-wider uppercase text-pink-500">
+          ✦ Component Deck
+        </span>
+        <span id="formatBadge" class="font-pixel text-sm px-2 py-0.5 rounded-lg bg-pink-500/15 border border-pink-400/40">
+          REALISTIC 3D
+        </span>
+      </div>
+
+      <!-- 3 KINDS OF WIRES SELECTOR -->
+      <div>
+        <div class="flex items-center justify-between mb-1.5">
+          <span class="text-[11px] font-y2k font-bold uppercase opacity-80">1. Select Wire (3 Types)</span>
+          <button id="wireModeBtn" onclick="toggleWireTool()" class="text-[11px] font-y2k font-bold px-2 py-0.5 rounded-lg bg-cyan-500/20 border border-cyan-400 text-cyan-600 dark:text-cyan-300">
+            WIRE TOOL: OFF
+          </button>
+        </div>
+        <div class="grid grid-cols-3 gap-1.5">
+          <button onclick="selectWireType('red')" id="wireBtn-red" class="wire-type-btn y2k-btn rounded-xl p-2 flex flex-col items-center gap-1 border-2 border-pink-500">
+            <span class="w-full h-2 rounded-full bg-gradient-to-r from-red-600 via-rose-500 to-red-600 shadow"></span>
+            <span class="text-[10px] font-bold">RED +22G</span>
+          </button>
+          <button onclick="selectWireType('black')" id="wireBtn-black" class="wire-type-btn y2k-btn rounded-xl p-2 flex flex-col items-center gap-1">
+            <span class="w-full h-2 rounded-full bg-gradient-to-r from-slate-900 via-slate-700 to-slate-900 shadow"></span>
+            <span class="text-[10px] font-bold">BLK -22G</span>
+          </button>
+          <button onclick="selectWireType('cyber')" id="wireBtn-cyber" class="wire-type-btn y2k-btn rounded-xl p-2 flex flex-col items-center gap-1">
+            <span class="w-full h-2 rounded-full bg-gradient-to-r from-cyan-400 via-pink-500 to-cyan-400 shadow"></span>
+            <span class="text-[10px] font-bold">Y2K FLEX</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- RESISTOR RANGE SELECTOR -->
+      <div>
+        <div class="flex items-center justify-between mb-1">
+          <span class="text-[11px] font-y2k font-bold uppercase opacity-80">2. Resistor Range</span>
+          <span id="selectedResistorLabel" class="font-pixel text-sm text-cyan-500 font-bold">330 Ω</span>
+        </div>
+        <div class="grid grid-cols-4 gap-1">
+          <button onclick="setResistorValue(100)" id="resBtn-100" class="res-range-btn y2k-btn rounded-lg py-1 text-[11px] font-pixel">100Ω</button>
+          <button onclick="setResistorValue(330)" id="resBtn-330" class="res-range-btn y2k-btn rounded-lg py-1 text-[11px] font-pixel border-2 border-cyan-400 font-bold">330Ω</button>
+          <button onclick="setResistorValue(1000)" id="resBtn-1000" class="res-range-btn y2k-btn rounded-lg py-1 text-[11px] font-pixel">1kΩ</button>
+          <button onclick="setResistorValue(10000)" id="resBtn-10000" class="res-range-btn y2k-btn rounded-lg py-1 text-[11px] font-pixel">10kΩ</button>
+        </div>
+      </div>
+
+      <!-- COMPONENT SPAWN BUTTONS -->
+      <div class="flex-1 overflow-y-auto pr-0.5">
+        <span class="text-[11px] font-y2k font-bold uppercase opacity-80 block mb-1.5">3. Add Components</span>
+        <div id="componentPaletteGrid" class="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-2 gap-2">
+          <!-- Populated dynamically so icons match CV Symbol vs Digital Realistic mode! -->
+        </div>
+      </div>
+
+      <!-- QUICK BOARD CONTROLS -->
+      <div class="pt-2 border-t border-pink-400/30 grid grid-cols-3 gap-1.5">
+        <button onclick="rotateSelected()" class="y2k-btn rounded-xl py-2 text-[11px] font-y2k font-bold" title="Rotate Selected (R)">
+          ↻ ROT
+        </button>
+        <button onclick="deleteSelected()" class="y2k-btn rounded-xl py-2 text-[11px] font-y2k font-bold text-pink-500" title="Delete Selected">
+          ✕ DEL
+        </button>
+        <button onclick="clearBoard()" class="y2k-btn rounded-xl py-2 text-[11px] font-y2k font-bold" title="Clear Entire Board">
+          🧹 WIPE
+        </button>
+      </div>
+    </aside>
+
+    <!-- CENTER WORKBENCH CANVAS (DIGITAL REALISTIC OR COMPUTER VISION SYMBOL OVERLAY) -->
+    <section class="flex-1 y2k-window rounded-3xl p-3 flex flex-col relative overflow-hidden min-h-[430px] sm:min-h-[500px]">
+      <!-- Top Telemetry & Instruction Strip -->
+      <div class="flex flex-wrap items-center justify-between gap-2 pb-2 mb-2 border-b border-cyan-400/30 z-10">
+        <div class="flex items-center gap-2 flex-wrap">
+          <span id="simStatusBadge" class="px-2.5 py-1 rounded-full text-[11px] font-y2k font-bold bg-cyan-500/20 border border-cyan-400 text-cyan-600 dark:text-cyan-300">
+            ⚡ LIVE CIRCUIT ENGINE: READY
+          </span>
+          <span id="helperTipText" class="text-xs opacity-80">
+            Click a component to add, or click two pins to connect a wire!
+          </span>
+        </div>
+
+        <!-- Submit Circuit for AI Agent Review -->
+        <button onclick="submitCircuitForReview()" id="submitCircuitBtn" class="y2k-btn-primary rounded-xl px-4 py-1.5 text-xs font-y2k font-bold flex items-center gap-1.5 shadow-lg">
+          <span>✨ SUBMIT CIRCUIT</span>
+        </button>
+      </div>
+
+      <!-- Interactive Stage Container -->
+      <div id="workbenchStage" class="relative flex-1 w-full rounded-2xl circuit-grid border border-cyan-400/30 overflow-hidden">
+
+        <!-- Webcam Video Feed (Visible ONLY in Computer Vision Mode) -->
+        <video id="cvWebcamVideo" autoplay playsinline muted class="hidden absolute inset-0 w-full h-full object-cover scale-x-[-1] opacity-45 pointer-events-none"></video>
+
+        <!-- Computer Vision Hand Tracking & Gesture HUD Canvas -->
+        <canvas id="cvOverlayCanvas" class="hidden absolute inset-0 w-full h-full pointer-events-none z-20"></canvas>
+
+        <!-- CV Mode Floating HUD Controls -->
+        <div id="cvHudControls" class="hidden absolute top-3 left-3 right-3 z-30 flex flex-wrap items-center justify-between gap-2 pointer-events-auto">
+          <div class="y2k-window-pink rounded-xl px-3 py-1.5 text-xs flex items-center gap-2">
+            <span class="w-2.5 h-2.5 rounded-full bg-pink-500 animate-pulse"></span>
+            <span id="cvStatusLabel" class="font-y2k text-[11px] font-bold">CV CAMERA: INITIALIZING...</span>
+          </div>
+          <div class="flex items-center gap-1.5 flex-wrap">
+            <button onclick="toggleSimulatedHand()" id="simHandBtn" class="y2k-btn rounded-xl px-2.5 py-1 text-[11px] font-y2k font-bold">
+              🖐️ VIRTUAL HAND: OFF
+            </button>
+            <div id="virtualGestureBar" class="hidden items-center gap-1 y2k-window rounded-xl p-1">
+              <button onclick="setVirtualGesture('POINT')" id="vg-POINT" class="px-2 py-0.5 rounded-lg text-[10px] font-y2k font-bold bg-cyan-400 text-slate-900">☝️ POINT</button>
+              <button onclick="setVirtualGesture('PINCH')" id="vg-PINCH" class="px-2 py-0.5 rounded-lg text-[10px] font-y2k font-bold">🤏 PINCH</button>
+              <button onclick="triggerVirtualSnap()" class="px-2 py-0.5 rounded-lg text-[10px] font-y2k font-bold text-pink-500">🫰 SNAP</button>
+              <button onclick="setVirtualGesture('TWO_PALM')" id="vg-TWO_PALM" class="px-2 py-0.5 rounded-lg text-[10px] font-y2k font-bold">🙌 2-PALMS</button>
+              <button onclick="triggerVirtualClap()" class="px-2 py-0.5 rounded-lg text-[10px] font-y2k font-bold text-cyan-500">👏 CLAP</button>
+              <button onclick="triggerVirtualThumbsUp()" class="px-2 py-0.5 rounded-lg text-[10px] font-y2k font-bold text-emerald-500">👍 SUBMIT</button>
+              <button onclick="setVirtualGesture('FIST')" id="vg-FIST" class="px-2 py-0.5 rounded-lg text-[10px] font-y2k font-bold">✊ FIST</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- CV Delete Bin (Pinch & Drag a Component Here to Delete in Vision Mode) -->
+        <div id="cvDeleteBin" class="hidden absolute left-3 top-1/2 -translate-y-1/2 z-30 w-20 sm:w-24 py-3 px-2 y2k-window-pink rounded-2xl flex flex-col items-center justify-center gap-1 text-center transition-all duration-150 pointer-events-none border-2 border-dashed border-pink-500/70">
+          <div class="w-9 h-9 rounded-xl bg-pink-500/20 border border-pink-400 flex items-center justify-center text-pink-500">
+            <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+              <polyline points="3 6 5 6 21 6"></polyline>
+              <path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"></path>
+              <path d="M10 11v6"></path>
+              <path d="M14 11v6"></path>
+              <path d="M9 6V4a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2"></path>
+            </svg>
+          </div>
+          <span class="font-y2k text-[9px] font-bold tracking-wider text-pink-500 leading-tight">DELETE BIN</span>
+          <span class="text-[8px] opacity-75 leading-tight">Drop piece here</span>
+        </div>
+
+        <!-- CV Side Hand-Motion Guide (Visible ONLY in Computer Vision Mode) -->
+        <aside id="cvGestureGuide" class="hidden absolute top-14 right-3 z-30 w-44 sm:w-52 y2k-window-pink rounded-2xl p-2.5 pointer-events-auto shadow-lg">
+          <div class="flex items-center justify-between border-b border-pink-400/30 pb-1 mb-1.5">
+            <span class="font-y2k text-[10px] font-bold tracking-wider text-pink-500">✦ HAND MOTIONS</span>
+            <button onclick="toggleCvGuideCollapse()" id="cvGuideToggleBtn" class="text-[10px] font-y2k font-bold px-1.5 rounded bg-cyan-500/20 text-cyan-600 dark:text-cyan-300">−</button>
+          </div>
+          <ul id="cvGestureGuideList" class="space-y-1 text-[10px] sm:text-[11px] leading-tight">
+            <li class="flex items-start gap-1.5"><span class="shrink-0">🤏</span><span><strong>Pinch Tray:</strong> Pick &amp; pull piece</span></li>
+            <li class="flex items-start gap-1.5"><span class="shrink-0">🤏</span><span><strong>Pinch Piece:</strong> Move component</span></li>
+            <li class="flex items-start gap-1.5"><span class="shrink-0">🗑️</span><span><strong>Pinch to Bin:</strong> Delete piece</span></li>
+            <li class="flex items-start gap-1.5"><span class="shrink-0">☝️</span><span><strong>Point Index:</strong> Draw wire</span></li>
+            <li class="flex items-start gap-1.5"><span class="shrink-0">✊</span><span><strong>Fist / Palm:</strong> Stop wire</span></li>
+            <li class="flex items-start gap-1.5"><span class="shrink-0">🫰</span><span><strong>Finger Snap:</strong> Flip switch</span></li>
+            <li class="flex items-start gap-1.5"><span class="shrink-0">🙌</span><span><strong>Both Palms:</strong> Move all</span></li>
+            <li class="flex items-start gap-1.5"><span class="shrink-0">👏</span><span><strong>Clap Hands:</strong> Clear screen</span></li>
+            <li class="flex items-start gap-1.5"><span class="shrink-0">👍</span><span><strong>Thumbs Up:</strong> Submit circuit</span></li>
+          </ul>
+        </aside>
+
+        <!-- CV On-Screen Component & Wire Tray (Pinch, Pull & Pick Directly onto Canvas) -->
+        <div id="cvOnScreenTray" class="hidden absolute bottom-2.5 left-2.5 right-2.5 z-30 y2k-window rounded-2xl p-2 pointer-events-auto">
+          <div class="flex items-center justify-between gap-2 mb-1.5 px-1 flex-wrap">
+            <span class="font-y2k text-[10px] font-bold text-cyan-600 dark:text-cyan-300">
+              🤏 PINCH &amp; PULL COMPONENT ONTO BOARD
+            </span>
+            <div class="flex items-center gap-1" id="cvTrayQuickSelectors">
+              <!-- Populated dynamically with wire colors & resistor values -->
+            </div>
+          </div>
+          <div id="cvOnScreenItemsGrid" class="grid grid-cols-4 sm:grid-cols-8 gap-1.5">
+            <!-- Populated dynamically with schematic symbol tiles -->
+          </div>
+        </div>
+
+        <!-- Main Circuit SVG Layer (Renders Wires, Realistic Components OR Schematic Symbols, Live Glows & Meters) -->
+        <svg id="circuitSvg" class="w-full h-full relative z-10 touch-none" xmlns="http://www.w3.org/2000/svg">
+          <defs>
+            <!-- Glowing LED Filters -->
+            <filter id="glowRed" x="-50%" y="-50%" width="200%" height="200%">
+              <feGaussianBlur stdDeviation="8" result="blur" />
+              <feMerge>
+                <feMergeNode in="blur" />
+                <feMergeNode in="SourceGraphic" />
+              </feMerge>
+            </filter>
+            <filter id="glowCyan" x="-50%" y="-50%" width="200%" height="200%">
+              <feGaussianBlur stdDeviation="8" result="blur" />
+              <feMerge>
+                <feMergeNode in="blur" />
+                <feMergeNode in="SourceGraphic" />
+              </feMerge>
+            </filter>
+            <filter id="glowGreen" x="-50%" y="-50%" width="200%" height="200%">
+              <feGaussianBlur stdDeviation="8" result="blur" />
+              <feMerge>
+                <feMergeNode in="blur" />
+                <feMergeNode in="SourceGraphic" />
+              </feMerge>
+            </filter>
+            <linearGradient id="cyberWireGrad" x1="0%" y1="0%" x2="100%" y2="0%">
+              <stop offset="0%" stop-color="#00e5ff" />
+              <stop offset="50%" stop-color="#ff1493" />
+              <stop offset="100%" stop-color="#00e5ff" />
+            </linearGradient>
+            <linearGradient id="metalGrad" x1="0%" y1="0%" x2="0%" y2="100%">
+              <stop offset="0%" stop-color="#f8fafc" />
+              <stop offset="50%" stop-color="#94a3b8" />
+              <stop offset="100%" stop-color="#475569" />
+            </linearGradient>
+          </defs>
+
+          <!-- Layer 1: Rendered Wires -->
+          <g id="wiresLayer"></g>
+
+          <!-- Layer 2: Active Wire Drag Preview -->
+          <path id="tempWirePath" d="" fill="none" stroke="#ff1493" stroke-width="4" stroke-dasharray="6,4" stroke-linecap="round" class="hidden pointer-events-none" />
+
+          <!-- Layer 3: Rendered Circuit Components -->
+          <g id="componentsLayer"></g>
+        </svg>
+      </div>
+    </section>
+  </main>
+
+  <!-- ==========================================================================
+       BOTTOM DOCK: 2 VERSION SWITCHER (CV vs DIGITAL) + ROUND AI AGENT LOGO
+       ========================================================================== -->
+  <footer class="w-full px-3 sm:px-6 pb-3 pt-1 z-30">
+    <div class="max-w-7xl mx-auto flex flex-col md:flex-row items-center justify-between gap-3">
+
+      <!-- LEFT/CENTER: 2 VERSION MODE PICKER AT BOTTOM OF SCREEN -->
+      <div class="y2k-window rounded-3xl p-2 flex flex-wrap items-center justify-center gap-2 w-full md:w-auto">
+        <span class="font-y2k text-[10px] font-bold uppercase tracking-widest px-2 opacity-75">
+          MODE SELECT:
+        </span>
+
+        <!-- Version 1: Computer Vision (Schematic Symbols + Hand Gestures) -->
+        <button id="modeCvBtn" onclick="switchAppMode('cv')" class="y2k-btn rounded-2xl px-4 py-2 text-xs font-y2k font-bold flex items-center gap-2">
+          <span>👁️</span>
+          <div class="text-left">
+            <div>CV VISION MODE</div>
+            <div class="text-[9px] opacity-75 font-sans">Camera Hand Gestures • Symbol Format</div>
+          </div>
+        </button>
+
+        <!-- Version 2: Digital Studio (Mouse/Cursor + Realistic Components) -->
+        <button id="modeDigitalBtn" onclick="switchAppMode('digital')" class="y2k-btn-primary rounded-2xl px-4 py-2 text-xs font-y2k font-bold flex items-center gap-2">
+          <span>🖱️</span>
+          <div class="text-left">
+            <div>DIGITAL STUDIO</div>
+            <div class="text-[9px] opacity-90 font-sans">Cursor Drag &amp; Drop • Realistic Format</div>
+          </div>
+        </button>
+      </div>
+
+      <!-- RIGHT/BOTTOM: AI AGENT TUTOR CONSOLE & ROUND LOGO -->
+      <div class="flex items-center gap-3 w-full md:w-auto justify-end">
+        <!-- Expandable Speech Bubble / Tutor Feedback Box -->
+        <div id="agentSpeechCard" class="y2k-window-pink rounded-3xl px-4 py-2.5 flex-1 md:w-[440px] lg:w-[500px] relative transition-all">
+          <div class="flex items-center justify-between gap-2 mb-1">
+            <div class="flex items-center gap-1.5">
+              <span class="font-y2k text-[11px] font-bold text-pink-500">AMBIT-AI TUTOR</span>
+              <span id="agentMoodTag" class="font-pixel text-xs px-1.5 rounded bg-cyan-500/20 text-cyan-600 dark:text-cyan-300">ONLINE</span>
+            </div>
+            <div class="flex items-center gap-1.5">
+              <button onclick="openFeedbackHistoryModal()" class="text-[10px] font-y2k font-bold underline opacity-75 hover:opacity-100">
+                FULL REPORT
+              </button>
+              <button onclick="nextMission()" id="nextMissionQuickBtn" class="hidden text-[10px] font-y2k font-bold px-2 py-0.5 rounded-full bg-gradient-to-r from-pink-500 to-cyan-400 text-white">
+                NEXT TASK →
+              </button>
+            </div>
+          </div>
+          <p id="agentMessageText" class="text-xs sm:text-[13px] leading-snug line-clamp-3">
+            Welcome to <strong>Ambit</strong>! I'm your cyber-lab guide. Let's start with <strong>Mission 1</strong>: Build a closed circuit to light up <strong>LED A</strong>, then hit <em>Submit Circuit</em>!
+          </p>
+        </div>
+
+        <!-- ====================================================================
+             ROUND LOGO FOR AI AGENT (WITH DEDICATED CODE HOOK FOR CUSTOM IMAGE)
+             ==================================================================== -->
+        <div class="relative shrink-0 group">
+          <!-- Rotating Y2K Cyber Orbital Ring -->
+          <div class="agent-orbit absolute -inset-1.5 rounded-full border-2 border-dashed border-cyan-400/80 pointer-events-none"></div>
+
+          <!-- Round Agent Logo Button (Click to open Agent Coach) -->
+          <button
+            id="agentRoundLogoBtn"
+            onclick="openAgentModal()"
+            title="Click to chat with Ambit AI Tutor"
+            class="agent-avatar-glow relative w-16 h-16 sm:w-[72px] sm:h-[72px] rounded-full overflow-hidden border-2 border-white bg-gradient-to-br from-pink-500 via-purple-600 to-cyan-400 flex items-center justify-center shadow-xl focus:outline-none"
+          >
+            <!-- Custom User Image (Shown automatically when CUSTOM_AGENT_LOGO_URL is set or uploaded) -->
+            <img
+              id="agentCustomLogoImg"
+              src=""
+              alt="Ambit AI Agent Logo"
+              class="hidden w-full h-full object-cover"
+              onerror="this.classList.add('hidden'); document.getElementById('agentDefaultSvg').classList.remove('hidden');"
+            />
+
+            <!-- Default Y2K Cyber-Mascot Round Logo SVG -->
+            <svg id="agentDefaultSvg" class="w-11 h-11 text-white" viewBox="0 0 64 64" fill="none">
+              <circle cx="32" cy="32" r="28" fill="url(#agentGrad)" stroke="#ffffff" stroke-width="2"/>
+              <defs>
+                <linearGradient id="agentGrad" x1="0" y1="0" x2="64" y2="64">
+                  <stop offset="0%" stop-color="#ff1493"/>
+                  <stop offset="100%" stop-color="#00e5ff"/>
+                </linearGradient>
+              </defs>
+              <!-- Cyber Visor -->
+              <rect x="14" y="22" width="36" height="15" rx="7.5" fill="#090617" stroke="#00f0ff" stroke-width="2"/>
+              <!-- Glowing Eyes -->
+              <circle cx="24" cy="29.5" r="3" fill="#00f0ff"/>
+              <circle cx="40" cy="29.5" r="3" fill="#ff69b4"/>
+              <!-- Happy Smile -->
+              <path d="M26 43 Q32 48 38 43" stroke="#ffffff" stroke-width="2.5" stroke-linecap="round"/>
+              <!-- Antenna -->
+              <line x1="32" y1="4" x2="32" y2="12" stroke="#ffffff" stroke-width="2.5"/>
+              <circle cx="32" cy="4" r="3" fill="#00f0ff"/>
+            </svg>
+
+            <!-- Hover badge -->
+            <span class="absolute bottom-0 inset-x-0 bg-black/65 text-[8px] font-y2k text-white py-0.5 opacity-0 group-hover:opacity-100 transition-opacity">
+              AI COACH
+            </span>
+          </button>
+        </div>
+      </div>
+    </div>
+  </footer>
+
+  <!-- ==========================================================================
+       MODAL 1: PROGRESSIVE MISSIONS & CURRICULUM SELECTOR
+       ========================================================================== -->
+  <div id="missionsModal" class="hidden fixed inset-0 z-50 bg-black/60 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="y2k-window rounded-3xl max-w-2xl w-full p-5 sm:p-6 flex flex-col gap-4 max-h-[88vh] overflow-y-auto">
+      <div class="flex items-center justify-between border-b border-pink-400/30 pb-3">
+        <h2 class="font-y2k font-bold text-base sm:text-lg bg-gradient-to-r from-pink-500 to-cyan-400 bg-clip-text text-transparent">
+          ⚡ AMBIT CURRICULUM MISSIONS
+        </h2>
+        <button onclick="closeModal('missionsModal')" class="y2k-btn rounded-xl px-3 py-1 text-xs font-y2k font-bold">✕</button>
+      </div>
+
+      <div id="missionsListContainer" class="grid grid-cols-1 gap-2.5">
+        <!-- Populated dynamically -->
+      </div>
+    </div>
+  </div>
+
+  <!-- ==========================================================================
+       MODAL 2: AI AGENT COACH & FULL EVALUATION REPORT
+       ========================================================================== -->
+  <div id="agentModal" class="hidden fixed inset-0 z-50 bg-black/60 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="y2k-window-pink rounded-3xl max-w-xl w-full p-5 sm:p-6 flex flex-col gap-4 max-h-[88vh] overflow-y-auto">
+      <div class="flex items-center justify-between border-b border-pink-400/30 pb-3">
+        <div class="flex items-center gap-3">
+          <div class="w-10 h-10 rounded-full bg-gradient-to-br from-pink-500 to-cyan-400 flex items-center justify-center text-white font-y2k font-bold text-xs">
+            AI
+          </div>
+          <div>
+            <h2 class="font-y2k font-bold text-base text-pink-500">AMBIT-AI MENTOR CONSOLE</h2>
+            <p class="text-[11px] opacity-75">Circuit Diagnostics &amp; Interactive Teaching Notes</p>
+          </div>
+        </div>
+        <button onclick="closeModal('agentModal')" class="y2k-btn rounded-xl px-3 py-1 text-xs font-y2k font-bold">✕</button>
+      </div>
+
+      <!-- Full Detailed Feedback Report -->
+      <div class="rounded-2xl p-4 bg-cyan-500/10 border border-cyan-400/40 space-y-2">
+        <div class="font-y2k text-xs font-bold text-cyan-600 dark:text-cyan-300">LATEST CIRCUIT EVALUATION &amp; TEACHING NOTES:</div>
+        <div id="fullAgentReportBody" class="text-xs sm:text-sm leading-relaxed whitespace-pre-line">
+          Build your circuit on the board and click "Submit Circuit" for a step-by-step review of your wiring, voltage flow, and component safety!
+        </div>
+      </div>
+
+      <!-- Ask AI Tutor a Question -->
+      <div class="flex gap-2">
+        <input id="studentQuestionInput" type="text" placeholder="Ask Ambit-AI a hint about resistors, series vs parallel..." class="flex-1 rounded-xl px-3 py-2 text-xs bg-white/70 dark:bg-black/40 border border-pink-400/50 focus:outline-none" onkeydown="if(event.key==='Enter') askAgentQuestion()" />
+        <button onclick="askAgentQuestion()" class="y2k-btn-cyan rounded-xl px-4 py-2 text-xs font-y2k font-bold">
+          ASK
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==========================================================================
+       ONBOARDING GUIDED TOUR OVERLAY
+       ========================================================================== -->
+  <div id="tourOverlay" class="hidden fixed inset-0 z-50 bg-black/65 backdrop-blur-xs flex items-center justify-center p-4">
+    <div class="y2k-window rounded-3xl max-w-md w-full p-6 flex flex-col gap-4 border-2 border-pink-500">
+      <div class="flex items-center justify-between">
+        <span id="tourStepBadge" class="font-y2k text-xs font-bold px-2.5 py-1 rounded-full bg-pink-500 text-white">
+          GUIDE 1 / 4
+        </span>
+        <button onclick="endTour()" class="text-xs font-y2k opacity-70 hover:opacity-100">SKIP TOUR ✕</button>
+      </div>
+      <h3 id="tourTitle" class="font-y2k font-bold text-lg text-cyan-500">Welcome to Ambit!</h3>
+      <p id="tourBody" class="text-sm leading-relaxed opacity-90">
+        Your Y2K cyber-physical electronics studio. Learn circuit boarding with real-time electrical simulation and AI coaching.
+      </p>
+      <div class="flex items-center justify-between pt-2">
+        <button onclick="prevTourStep()" id="tourPrevBtn" class="y2k-btn rounded-xl px-4 py-2 text-xs font-y2k font-bold">
+          ← BACK
+        </button>
+        <button onclick="nextTourStep()" id="tourNextBtn" class="y2k-btn-primary rounded-xl px-5 py-2 text-xs font-y2k font-bold">
+          NEXT →
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Custom Y2K Toast Notification Banner (Replaces alert() cleanly) -->
+  <div id="toastBanner" class="hidden fixed top-20 left-1/2 -translate-x-1/2 z-50 y2k-window-pink rounded-2xl px-4 py-2 text-xs font-y2k font-bold shadow-2xl flex items-center gap-2">
+    <span id="toastIcon">✨</span>
+    <span id="toastText">Notification</span>
+  </div>
+
+  <!-- ==========================================================================
+       APPLICATION LOGIC, CIRCUIT PHYSICS SOLVER, COMPUTER VISION & GEMINI AI
+       ========================================================================== -->
+  <script>
+    /* ==========================================================================
+       1. DEVELOPER CONFIGURATION HOOKS & PEDAGOGY GUIDELINES
+       ========================================================================== */
+
+    // >>> [HOOK] CUSTOMIZE AI AGENT ROUND LOGO HERE <<<
+    // Paste your image URL or relative path (e.g., "./my-agent-logo.png" or "https://...") below:
+    const CUSTOM_AGENT_LOGO_URL = "";
+
+    // Built-in Electronics Pedagogy Guidelines for Ambit-AI Tutor
+    const AMBIT_PEDAGOGY_GUIDELINES = `1. Always praise what the student wired correctly before explaining electrical mistakes.
+2. For LEDs, explain anode (+) vs cathode (-) polarity and why a 330 Ohm to 1k Ohm current-limiting resistor prevents LED burnout.
+3. In a series circuit, current is identical through all components. Placing a parallel bypass wire/switch across LED B shorts around LED B so LED A lights up while LED B stays off!
+4. Voltmeters must be connected in PARALLEL across a component; Ammeters must be connected in SERIES within the current path.`;
+
+    /* ==========================================================================
+       2. CURRICULUM MISSIONS (GRADUALLY INCREASING DIFFICULTY)
+       ========================================================================== */
+    const MISSIONS = [
+      {
+        id: 1,
+        level: "LEVEL 01 • BEGINNER",
+        title: "First Spark: Light Up LED A",
+        prompt: "Build a simple closed circuit using a 9V Battery and LED A (Red) to light it up.",
+        hint: "Place a Battery and LED A on the board. Activate the Wire Tool (or click pin-to-pin) to connect Battery (+) to LED A (+), and LED A (-) back to Battery (-).",
+        validate: (sim) => {
+          const ledA = sim.components.find(c => c.type === 'led_a');
+          if (!ledA) return { passed: false, reason: "LED A is not placed on the circuit board yet." };
+          if (!ledA.state.lit) return { passed: false, reason: "LED A is not lit yet. Check that your loop is closed from Battery (+) through LED A (+) -> (-) to Battery (-)." };
+          return { passed: true, reason: "Awesome! You completed a closed electrical loop and lit up LED A!" };
+        }
+      },
+      {
+        id: 2,
+        level: "LEVEL 02 • APPRENTICE",
+        title: "Safe Control: Switch + Resistor + LED A",
+        prompt: "Build a protected circuit with a Battery, a Switch, a 330Ω Resistor, and LED A so you can safely toggle LED A on and off without overcurrent.",
+        hint: "Wire Battery (+) → Switch → 330Ω Resistor → LED A (+) → Battery (-). Click the Switch to close it!",
+        validate: (sim) => {
+          const ledA = sim.components.find(c => c.type === 'led_a');
+          const sw = sim.components.find(c => c.type === 'switch');
+          const res = sim.components.find(c => c.type === 'resistor');
+          if (!ledA || !sw || !res) return { passed: false, reason: "Make sure you have a Battery, Switch, Resistor, and LED A on the board." };
+          if (ledA.state.overcurrent) return { passed: false, reason: "LED A is experiencing overcurrent! Ensure the resistor is wired in series with LED A." };
+          if (!ledA.state.lit) return { passed: false, reason: "LED A is off. Click your Switch to close the circuit and verify all wires are connected." };
+          return { passed: true, reason: "Brilliant! Your 330Ω resistor limits current safely and your switch controls power cleanly." };
+        }
+      },
+      {
+        id: 3,
+        level: "LEVEL 03 • INTERMEDIATE",
+        title: "Selective Series: Light LED A, Keep LED B Off",
+        prompt: "Build a series circuit that will light up LED A but not LED B.",
+        hint: "Place Battery, Resistor, LED A, and LED B in a series chain—then add a parallel bypass wire (or closed switch) across LED B's two pins so current flows through LED A and bypasses LED B!",
+        validate: (sim) => {
+          const ledA = sim.components.find(c => c.type === 'led_a');
+          const ledB = sim.components.find(c => c.type === 'led_b');
+          if (!ledA || !ledB) return { passed: false, reason: "Place both LED A and LED B on the circuit board." };
+          if (ledA.state.lit && !ledB.state.lit) {
+            return { passed: true, reason: "Genius! LED A is brightly lit while LED B receives zero/sub-threshold voltage and stays off!" };
+          }
+          if (ledA.state.lit && ledB.state.lit) {
+            return { passed: false, reason: "Both LED A and LED B are currently lit! Try bypassing LED B with a jumper wire across its pins, or reversing/shunting LED B." };
+          }
+          return { passed: false, reason: "LED A needs to be lit while LED B stays unlit. Check your series path from Battery (+) through LED A back to Battery (-)." };
+        }
+      },
+      {
+        id: 4,
+        level: "LEVEL 04 • TECHNICIAN",
+        title: "Audio-Visual Parallel Alarm",
+        prompt: "Build a parallel circuit controlled by 1 Switch where a Battery powers both LED A (with a Resistor) and a Buzzer at the same time.",
+        hint: "Connect Battery (+) through a Switch to a shared junction node, then branch in parallel to (Resistor + LED A) and (Buzzer), returning both to Battery (-).",
+        validate: (sim) => {
+          const ledA = sim.components.find(c => c.type === 'led_a');
+          const buzzer = sim.components.find(c => c.type === 'buzzer');
+          const sw = sim.components.find(c => c.type === 'switch');
+          if (!ledA || !buzzer || !sw) return { passed: false, reason: "Include a Battery, Switch, LED A, Resistor, and Buzzer." };
+          if (ledA.state.lit && buzzer.state.active) {
+            return { passed: true, reason: "Spot on! Both your LED A and Piezo Buzzer are energized simultaneously in parallel!" };
+          }
+          return { passed: false, reason: "Ensure both LED A is lit and the Buzzer is sounding when the Switch is closed." };
+        }
+      },
+      {
+        id: 5,
+        level: "LEVEL 05 • ENGINEER",
+        title: "Multimeter Diagnostics Lab",
+        prompt: "Power LED B (Cyan) through a 1kΩ Resistor, and wire an Ammeter in series plus a Voltmeter in parallel across LED B.",
+        hint: "Connect Battery (+) → Ammeter → 1kΩ Resistor → LED B (+) → Battery (-). Then connect the Voltmeter's (+) and (-) pins directly across LED B's (+) and (-) pins.",
+        validate: (sim) => {
+          const ledB = sim.components.find(c => c.type === 'led_b');
+          const vm = sim.components.find(c => c.type === 'voltmeter');
+          const am = sim.components.find(c => c.type === 'ammeter');
+          if (!ledB || !vm || !am) return { passed: false, reason: "Place LED B, a Voltmeter, and an Ammeter on the board." };
+          if (!ledB.state.lit) return { passed: false, reason: "LED B must be lit so the meters can measure live circuit values." };
+          if (Math.abs(vm.state.reading) < 1.5 || Math.abs(am.state.reading) < 0.5) {
+            return { passed: false, reason: "Check meter placement: Ammeter must be in series with the current path, and Voltmeter in parallel across LED B." };
+          }
+          return { passed: true, reason: `Precision telemetry achieved! Voltmeter reads ${vm.state.reading.toFixed(2)}V and Ammeter reads ${am.state.reading.toFixed(1)}mA.` };
+        }
+      },
+      {
+        id: 6,
+        level: "LEVEL 06 • CYBER MASTER",
+        title: "Dual-Switch Master Control",
+        prompt: "Build a circuit with 2 Switches, LED A, LED B, and a Buzzer where Switch 1 controls main power and Switch 2 toggles the Buzzer.",
+        hint: "Wire Battery (+) → Switch 1 → main bus powering LED A & LED B (with resistors), and branch through Switch 2 to the Buzzer.",
+        validate: (sim) => {
+          const switches = sim.components.filter(c => c.type === 'switch');
+          const ledA = sim.components.find(c => c.type === 'led_a');
+          const ledB = sim.components.find(c => c.type === 'led_b');
+          const buzzer = sim.components.find(c => c.type === 'buzzer');
+          if (switches.length < 2 || !ledA || !ledB || !buzzer) {
+            return { passed: false, reason: "You need at least 2 Switches, LED A, LED B, and a Buzzer." };
+          }
+          if (ledA.state.lit && ledB.state.lit && buzzer.state.active) {
+            return { passed: true, reason: "Masterclass engineering! You have graduated from the Ambit Circuit Academy!" };
+          }
+          return { passed: false, reason: "Close both switches and ensure LED A, LED B, and the Buzzer are all properly powered." };
+        }
+      }
+    ];
+
+    /* ==========================================================================
+       3. GLOBAL APPLICATION STATE
+       ========================================================================== */
+    const state = {
+      theme: 'light',
+      appMode: 'digital', // 'digital' (realistic) | 'cv' (computer vision + schematic symbols)
+      currentMissionIdx: 0,
+      completedMissions: new Set(),
+      selectedWireType: 'red', // 'red' | 'black' | 'cyber'
+      selectedResistorOhms: 330,
+      wireToolActive: false,
+      pendingPin: null, // { compId, pinKey }
+      selectedCompId: null,
+      draggingCompId: null,
+      dragOffset: { x: 0, y: 0 },
+      pointerDownInfo: null,
+      components: [],
+      wires: [],
+      nextId: 1,
+      audioEnabled: true,
+      buzzerSynth: null,
+      buzzerPlaying: false,
+      lastReportText: "",
+      // Computer Vision state
+      cvActive: false,
+      cvCamera: null,
+      cvHands: null,
+      simulatedHand: false,
+      virtualGesture: 'POINT', // 'POINT' | 'PINCH' | 'FIST' | 'TWO_PALM'
+      handCursor: { x: 300, y: 220, gesture: 'NONE', visible: false, handsList: [] },
+      cvDrawingWire: null, // { fromComp, fromPin }
+      twoPalmAnchor: null, // { x, y }
+      handSnapHistory: [],
+      lastSnapTime: 0,
+      clapHistory: [],
+      lastClapTime: 0,
+      thumbsUpStartTime: 0,
+      lastThumbsUpTime: 0,
+      cvSnapEffects: [],
+      tourStep: 0
+    };
+
+    const WIRE_SPECS = {
+      red:   { name: 'Red +22G Solid Core',   color: '#ef4444', stroke: '#ef4444' },
+      black: { name: 'Black -22G Ground',     color: '#334155', stroke: '#334155' },
+      cyber: { name: 'Y2K Cyber-Flex Jumper', color: '#00e5ff', stroke: 'url(#cyberWireGrad)' }
+    };
+
+    const COMPONENT_CATALOG = [
+      { type: 'battery',   label: '9V Battery',   short: '9V BAT' },
+      { type: 'led_a',     label: 'LED A (Red)',  short: 'LED A' },
+      { type: 'led_b',     label: 'LED B (Cyan)', short: 'LED B' },
+      { type: 'buzzer',    label: 'Buzzer',       short: 'BUZZER' },
+      { type: 'switch',    label: 'Switch',       short: 'SWITCH' },
+      { type: 'resistor',  label: 'Resistor',     short: 'RESISTOR' },
+      { type: 'voltmeter', label: 'Voltmeter',    short: 'VOLTS' },
+      { type: 'ammeter',   label: 'Ammeter',      short: 'AMPS' }
+    ];
+
+    /* ==========================================================================
+       4. INITIALIZATION & WINDOW ONLOAD
+       ========================================================================== */
+    window.onload = function () {
+      if (CUSTOM_AGENT_LOGO_URL && CUSTOM_AGENT_LOGO_URL.trim() !== '') {
+        const img = document.getElementById('agentCustomLogoImg');
+        img.src = CUSTOM_AGENT_LOGO_URL.trim();
+        img.classList.remove('hidden');
+        document.getElementById('agentDefaultSvg').classList.add('hidden');
+      }
+
+      renderComponentPalette();
+      updateMissionBanner();
+      setupCanvasPointerEvents();
+
+      // Spawn a starter battery and LED A for Mission 1
+      spawnComponent('battery', 180, 210);
+      spawnComponent('led_a', 410, 210);
+
+      // Launch guided tour for first-time learners
+      setTimeout(() => startTour(false), 600);
+    };
+
+    /* ==========================================================================
+       5. Y2K LIGHT / DARK THEME & TONE.JS AUDIO ENGINE
+       ========================================================================== */
+    function toggleTheme() {
+      state.theme = state.theme === 'light' ? 'dark' : 'light';
+      document.documentElement.setAttribute('data-theme', state.theme);
+      document.getElementById('themeIcon').textContent = state.theme === 'light' ? '🌙' : '☀️';
+      document.getElementById('themeLabel').textContent = state.theme === 'light' ? 'DARK' : 'LIGHT';
+      playUiBeep(state.theme === 'dark' ? 520 : 680);
+      renderCircuitBoard();
+    }
+
+    function toggleAudio() {
+      state.audioEnabled = !state.audioEnabled;
+      document.getElementById('soundToggleBtn').textContent = state.audioEnabled ? '🔊' : '🔇';
+      if (!state.audioEnabled) updateBuzzerAudio(false);
+    }
+
+    function playUiBeep(freq = 600) {
+      if (!state.audioEnabled || typeof Tone === 'undefined') return;
+      try {
+        if (Tone.context.state !== 'running') Tone.start();
+        const synth = new Tone.Synth({
+          oscillator: { type: 'triangle' },
+          envelope: { attack: 0.005, decay: 0.08, sustain: 0, release: 0.05 }
+        }).toDestination();
+        synth.volume.value = -16;
+        synth.triggerAttackRelease(freq, '32n');
+      } catch (e) {}
+    }
+
+    function updateBuzzerAudio(shouldPlay) {
+      if (!state.audioEnabled || typeof Tone === 'undefined') {
+        if (state.buzzerSynth && state.buzzerPlaying) {
+          try { state.buzzerSynth.triggerRelease(); } catch (e) {}
+          state.buzzerPlaying = false;
+        }
+        return;
+      }
+      try {
+        if (shouldPlay && !state.buzzerPlaying) {
+          if (Tone.context.state !== 'running') Tone.start();
+          if (!state.buzzerSynth) {
+            state.buzzerSynth = new Tone.Synth({
+              oscillator: { type: 'square' },
+              envelope: { attack: 0.02, decay: 0.1, sustain: 0.8, release: 0.1 }
+            }).toDestination();
+            state.buzzerSynth.volume.value = -18;
+          }
+          state.buzzerSynth.triggerAttack('A5');
+          state.buzzerPlaying = true;
+        } else if (!shouldPlay && state.buzzerPlaying) {
+          state.buzzerSynth.triggerRelease();
+          state.buzzerPlaying = false;
+        }
+      } catch (e) {}
+    }
+
+    /* ==========================================================================
+       6. MODE SWITCHER: VERSION 1 (CV SYMBOLS) vs VERSION 2 (DIGITAL REALISTIC)
+       ========================================================================== */
+    function switchAppMode(mode) {
+      state.appMode = mode;
+      const cvBtn = document.getElementById('modeCvBtn');
+      const digBtn = document.getElementById('modeDigitalBtn');
+      const formatBadge = document.getElementById('formatBadge');
+      const videoEl = document.getElementById('cvWebcamVideo');
+      const cvCanvas = document.getElementById('cvOverlayCanvas');
+      const cvHud = document.getElementById('cvHudControls');
+      const cvGuide = document.getElementById('cvGestureGuide');
+      const cvTray = document.getElementById('cvOnScreenTray');
+      const cvBin = document.getElementById('cvDeleteBin');
+
+      if (mode === 'cv') {
+        cvBtn.className = 'y2k-btn-primary rounded-2xl px-4 py-2 text-xs font-y2k font-bold flex items-center gap-2';
+        digBtn.className = 'y2k-btn rounded-2xl px-4 py-2 text-xs font-y2k font-bold flex items-center gap-2';
+        formatBadge.textContent = 'CV SYMBOLS';
+        videoEl.classList.remove('hidden');
+        cvCanvas.classList.remove('hidden');
+        cvHud.classList.remove('hidden');
+        cvGuide.classList.remove('hidden');
+        cvTray.classList.remove('hidden');
+        cvBin.classList.remove('hidden');
+        renderCvOnScreenTray();
+        initComputerVision();
+        showToast("CV Vision Mode: Pinch to bin to delete, thumbs up to submit!", "👁️");
+      } else {
+        digBtn.className = 'y2k-btn-primary rounded-2xl px-4 py-2 text-xs font-y2k font-bold flex items-center gap-2';
+        cvBtn.className = 'y2k-btn rounded-2xl px-4 py-2 text-xs font-y2k font-bold flex items-center gap-2';
+        formatBadge.textContent = 'REALISTIC 3D';
+        videoEl.classList.add('hidden');
+        cvCanvas.classList.add('hidden');
+        cvHud.classList.add('hidden');
+        cvGuide.classList.add('hidden');
+        cvTray.classList.add('hidden');
+        cvBin.classList.add('hidden');
+        stopComputerVision();
+        showToast("Digital Studio Mode: Cursor Control + Realistic Components", "🖱️");
+      }
+
+      renderComponentPalette();
+      renderCircuitBoard();
+      playUiBeep(760);
+    }
+
+    /* ==========================================================================
+       7. PALETTE, WIRES & COMPONENT MANAGEMENT
+       ========================================================================== */
+    function selectWireType(type) {
+      state.selectedWireType = type;
+      document.querySelectorAll('.wire-type-btn').forEach(b => b.classList.remove('border-2', 'border-pink-500'));
+      document.getElementById(`wireBtn-${type}`)?.classList.add('border-2', 'border-pink-500');
+      if (state.appMode === 'cv') renderCvOnScreenTray();
+      playUiBeep(640);
+    }
+
+    function toggleWireTool() {
+      state.wireToolActive = !state.wireToolActive;
+      const btn = document.getElementById('wireModeBtn');
+      btn.textContent = state.wireToolActive ? 'WIRE TOOL: ON' : 'WIRE TOOL: OFF';
+      btn.className = state.wireToolActive
+        ? 'text-[11px] font-y2k font-bold px-2 py-0.5 rounded-lg bg-pink-500 text-white'
+        : 'text-[11px] font-y2k font-bold px-2 py-0.5 rounded-lg bg-cyan-500/20 border border-cyan-400 text-cyan-600 dark:text-cyan-300';
+      if (!state.wireToolActive) {
+        state.pendingPin = null;
+        document.getElementById('tempWirePath').classList.add('hidden');
+      }
+    }
+
+    function setResistorValue(ohms) {
+      state.selectedResistorOhms = ohms;
+      document.getElementById('selectedResistorLabel').textContent = ohms >= 1000 ? `${ohms/1000}k Ω` : `${ohms} Ω`;
+      document.querySelectorAll('.res-range-btn').forEach(b => b.classList.remove('border-2', 'border-cyan-400', 'font-bold'));
+      document.getElementById(`resBtn-${ohms}`)?.classList.add('border-2', 'border-cyan-400', 'font-bold');
+
+      // Also update currently selected resistor if one is selected on the board
+      if (state.selectedCompId) {
+        const comp = state.components.find(c => c.id === state.selectedCompId);
+        if (comp && comp.type === 'resistor') {
+          comp.ohms = ohms;
+          runCircuitSimulation();
+          renderCircuitBoard();
+        }
+      }
+      if (state.appMode === 'cv') renderCvOnScreenTray();
+      playUiBeep(700);
+    }
+
+    function renderComponentPalette() {
+      const grid = document.getElementById('componentPaletteGrid');
+      grid.innerHTML = '';
+      const isSymbol = state.appMode === 'cv';
+
+      COMPONENT_CATALOG.forEach(item => {
+        const btn = document.createElement('button');
+        btn.className = 'y2k-btn rounded-2xl p-2 flex flex-col items-center justify-center gap-1 text-center';
+        btn.onclick = () => {
+          const stage = document.getElementById('workbenchStage');
+          const rect = stage.getBoundingClientRect();
+          const jitterX = (Math.random() - 0.5) * 140;
+          const jitterY = (Math.random() - 0.5) * 100;
+          spawnComponent(item.type, Math.round((rect.width / 2 + jitterX) / 24) * 24, Math.round((rect.height / 2 + jitterY) / 24) * 24);
+          playUiBeep(740);
+        };
+
+        const displayName = item.type === 'resistor'
+          ? (state.selectedResistorOhms >= 1000 ? `${state.selectedResistorOhms/1000}kΩ Res` : `${state.selectedResistorOhms}Ω Res`)
+          : item.label;
+
+        btn.innerHTML = `
+          <div class="w-12 h-8 flex items-center justify-center">
+            ${getPaletteMiniIcon(item.type, isSymbol)}
+          </div>
+          <span class="text-[10px] font-bold leading-tight">${displayName}</span>
+        `;
+        grid.appendChild(btn);
+      });
+    }
+
+    function getPaletteMiniIcon(type, isSymbol) {
+      if (isSymbol) {
+        // Schematic Symbol Mini Previews
+        switch (type) {
+          case 'battery': return `<svg viewBox="0 0 48 28" class="w-11 h-7 stroke-cyan-500" fill="none" stroke-width="2"><line x1="4" y1="14" x2="19" y2="14"/><line x1="19" y1="5" x2="19" y2="23" stroke-width="2.5"/><line x1="27" y1="9" x2="27" y2="19" stroke="#ff1493" stroke-width="3"/><line x1="27" y1="14" x2="44" y2="14"/></svg>`;
+          case 'led_a': return `<svg viewBox="0 0 48 28" class="w-11 h-7 stroke-pink-500" fill="none" stroke-width="2"><line x1="4" y1="14" x2="16" y2="14"/><polygon points="16,7 16,21 30,14" fill="rgba(255,20,147,0.25)"/><line x1="30" y1="7" x2="30" y2="21"/><line x1="30" y1="14" x2="44" y2="14"/><path d="M26 5 L31 1 M31 6 L36 2" stroke="#ff1493" stroke-width="1.5"/></svg>`;
+          case 'led_b': return `<svg viewBox="0 0 48 28" class="w-11 h-7 stroke-cyan-400" fill="none" stroke-width="2"><line x1="4" y1="14" x2="16" y2="14"/><polygon points="16,7 16,21 30,14" fill="rgba(0,229,255,0.25)"/><line x1="30" y1="7" x2="30" y2="21"/><line x1="30" y1="14" x2="44" y2="14"/><path d="M26 5 L31 1 M31 6 L36 2" stroke="#00e5ff" stroke-width="1.5"/></svg>`;
+          case 'resistor': return `<svg viewBox="0 0 48 28" class="w-11 h-7 stroke-cyan-500" fill="none" stroke-width="2"><polyline points="4,14 11,14 14,7 19,21 24,7 29,21 34,7 37,14 44,14"/></svg>`;
+          case 'switch': return `<svg viewBox="0 0 48 28" class="w-11 h-7 stroke-pink-500" fill="none" stroke-width="2"><line x1="4" y1="18" x2="15" y2="18"/><circle cx="16" cy="18" r="2.5"/><line x1="18" y1="17" x2="31" y2="8"/><circle cx="32" cy="18" r="2.5"/><line x1="34" y1="18" x2="44" y2="18"/></svg>`;
+          case 'buzzer': return `<svg viewBox="0 0 48 28" class="w-11 h-7 stroke-pink-500" fill="none" stroke-width="2"><path d="M18,6 L18,22 L28,22 L28,6 Z"/><path d="M28,8 L35,4 L35,24 L28,20"/><line x1="6" y1="14" x2="18" y2="14"/><line x1="35" y1="14" x2="44" y2="14"/></svg>`;
+          case 'voltmeter': return `<svg viewBox="0 0 48 28" class="w-11 h-7 stroke-cyan-500" fill="none" stroke-width="2"><circle cx="24" cy="14" r="10"/><text x="24" y="18" text-anchor="middle" font-size="11" fill="currentColor" stroke="none" font-family="Orbitron">V</text></svg>`;
+          case 'ammeter': return `<svg viewBox="0 0 48 28" class="w-11 h-7 stroke-pink-500" fill="none" stroke-width="2"><circle cx="24" cy="14" r="10"/><text x="24" y="18" text-anchor="middle" font-size="11" fill="currentColor" stroke="none" font-family="Orbitron">A</text></svg>`;
+        }
+      } else {
+        // Realistic Mini Previews
+        switch (type) {
+          case 'battery': return `<div class="w-9 h-5 rounded bg-gradient-to-r from-amber-500 via-slate-800 to-slate-900 border border-slate-400 flex items-center justify-end pr-0.5"><span class="w-1 h-2 bg-slate-300 rounded-xs"></span></div>`;
+          case 'led_a': return `<div class="w-5 h-5 rounded-full bg-gradient-to-tr from-red-600 to-rose-300 border border-red-300 shadow-sm"></div>`;
+          case 'led_b': return `<div class="w-5 h-5 rounded-full bg-gradient-to-tr from-cyan-500 to-white border border-cyan-200 shadow-sm"></div>`;
+          case 'resistor': return `<div class="w-9 h-3 rounded-full bg-amber-200 border border-amber-600 flex items-center justify-around px-1"><span class="w-0.5 h-full bg-orange-600"></span><span class="w-0.5 h-full bg-orange-600"></span><span class="w-0.5 h-full bg-amber-800"></span></div>`;
+          case 'switch': return `<div class="w-8 h-5 rounded bg-slate-700 border border-slate-400 flex items-center justify-center"><div class="w-3 h-2 bg-pink-500 rounded-xs"></div></div>`;
+          case 'buzzer': return `<div class="w-6 h-6 rounded-full bg-slate-900 border-2 border-slate-500 flex items-center justify-center"><div class="w-1.5 h-1.5 rounded-full bg-slate-400"></div></div>`;
+          case 'voltmeter': return `<div class="w-9 h-5 rounded bg-yellow-400 border border-slate-800 text-[9px] font-mono font-bold text-slate-900 flex items-center justify-center">0.0V</div>`;
+          case 'ammeter': return `<div class="w-9 h-5 rounded bg-cyan-400 border border-slate-800 text-[9px] font-mono font-bold text-slate-900 flex items-center justify-center">0mA</div>`;
+        }
+      }
+    }
+
+    function spawnComponent(type, x = 260, y = 200) {
+      const id = `comp_${state.nextId++}`;
+      const comp = {
+        id,
+        type,
+        x,
+        y,
+        rotation: 0,
+        ohms: type === 'resistor' ? state.selectedResistorOhms : 0,
+        closed: false, // For switches
+        state: {
+          lit: false,
+          brightness: 0,
+          overcurrent: false,
+          active: false,
+          voltage: 0,
+          currentMa: 0,
+          reading: 0
+        }
+      };
+      state.components.push(comp);
+      state.selectedCompId = id;
+      runCircuitSimulation();
+      renderCircuitBoard();
+      return comp;
+    }
+
+    function getPinWorldPositions(comp) {
+      // Standard pin offsets before rotation: Pin A (left / +) at (-48, 0), Pin B (right / -) at (+48, 0)
+      const rad = (comp.rotation * Math.PI) / 180;
+      const cos = Math.cos(rad);
+      const sin = Math.sin(rad);
+      const offset = 48;
+      return {
+        A: {
+          x: comp.x - offset * cos,
+          y: comp.y - offset * sin,
+          label: (comp.type === 'battery' || comp.type.startsWith('led') || comp.type === 'buzzer' || comp.type === 'voltmeter' || comp.type === 'ammeter') ? '+' : '1'
+        },
+        B: {
+          x: comp.x + offset * cos,
+          y: comp.y + offset * sin,
+          label: (comp.type === 'battery' || comp.type.startsWith('led') || comp.type === 'buzzer' || comp.type === 'voltmeter' || comp.type === 'ammeter') ? '-' : '2'
+        }
+      };
+    }
+
+    function rotateSelected() {
+      if (!state.selectedCompId) {
+        showToast("Tap a component first to select it!", "ℹ️");
+        return;
+      }
+      const comp = state.components.find(c => c.id === state.selectedCompId);
+      if (comp) {
+        comp.rotation = (comp.rotation + 90) % 360;
+        playUiBeep(620);
+        renderCircuitBoard();
+      }
+    }
+
+    function deleteSelected() {
+      if (!state.selectedCompId) {
+        showToast("Tap a component first to delete it!", "ℹ️");
+        return;
+      }
+      const id = state.selectedCompId;
+      state.components = state.components.filter(c => c.id !== id);
+      state.wires = state.wires.filter(w => w.fromComp !== id && w.toComp !== id);
+      state.selectedCompId = null;
+      playUiBeep(360);
+      runCircuitSimulation();
+      renderCircuitBoard();
+    }
+
+    function clearBoard(silent = false) {
+      state.components = [];
+      state.wires = [];
+      state.selectedCompId = null;
+      state.pendingPin = null;
+      state.cvDrawingWire = null;
+      state.draggingCompId = null;
+      document.getElementById('tempWirePath').classList.add('hidden');
+      updateBuzzerAudio(false);
+      playUiBeep(300);
+      runCircuitSimulation();
+      renderCircuitBoard();
+      if (!silent) showToast("Circuit workbench cleared!", "🧹");
+    }
+
+    /* ==========================================================================
+       8. REAL-TIME NODAL ELECTRICAL CIRCUIT SOLVER (PHYSICS ENGINE)
+       ========================================================================== */
+    function runCircuitSimulation() {
+      // Reset component states
+      state.components.forEach(c => {
+        c.state = { lit: false, brightness: 0, overcurrent: false, active: false, voltage: 0, currentMa: 0, reading: 0 };
+      });
+
+      const batteries = state.components.filter(c => c.type === 'battery');
+      if (batteries.length === 0) {
+        updateBuzzerAudio(false);
+        updateSimBadge('⚡ NO POWER SOURCE (ADD BATTERY)', false);
+        return;
+      }
+
+      // 1. Build Electrical Nets (Disjoint-Set / Union-Find across all component terminals connected by wires)
+      const parent = {};
+      const allTerminals = [];
+      state.components.forEach(c => {
+        const tA = `${c.id}:A`;
+        const tB = `${c.id}:B`;
+        parent[tA] = tA;
+        parent[tB] = tB;
+        allTerminals.push(tA, tB);
+      });
+
+      function find(x) {
+        if (parent[x] !== x) parent[x] = find(parent[x]);
+        return parent[x];
+      }
+      function union(a, b) {
+        const ra = find(a);
+        const rb = find(b);
+        if (ra !== rb) parent[ra] = rb;
+      }
+
+      state.wires.forEach(w => {
+        const a = `${w.fromComp}:${w.fromPin}`;
+        const b = `${w.toComp}:${w.toPin}`;
+        if (parent[a] && parent[b]) union(a, b);
+      });
+
+      // Map unique root nets to node indices
+      const netRoots = [...new Set(allTerminals.map(t => find(t)))];
+      const netIndex = {};
+      netRoots.forEach((r, idx) => { netIndex[r] = idx; });
+      const N = netRoots.length;
+
+      // Ground reference = negative terminal of first battery
+      const mainBat = batteries[0];
+      const gndNode = netIndex[find(`${mainBat.id}:B`)];
+      const vccNode = netIndex[find(`${mainBat.id}:A`)];
+
+      // Check direct short circuit across battery
+      if (gndNode === vccNode) {
+        updateBuzzerAudio(false);
+        updateSimBadge('⚠️ SHORT CIRCUIT DETECTED ACROSS BATTERY!', true);
+        return;
+      }
+
+      // 2. Iterative Piecewise-Linear Nodal Analysis (solves non-linear LEDs & Buzzers accurately)
+      let V = new Array(N).fill(0);
+      V[vccNode] = 9.0;
+
+      for (let iter = 0; iter < 14; iter++) {
+        // Conductance matrix G (N x N) and current vector I (N)
+        const G = Array.from({ length: N }, () => new Array(N).fill(0));
+        const I = new Array(N).fill(0);
+
+        const stampResistor = (n1, n2, R) => {
+          const g = 1 / Math.max(R, 0.001);
+          G[n1][n1] += g;
+          G[n2][n2] += g;
+          G[n1][n2] -= g;
+          G[n2][n1] -= g;
+        };
+
+        const stampVoltageSource = (nPos, nNeg, voltage, rInt = 0.5) => {
+          // Norton equivalent: I = V / R_int in parallel with R_int
+          const g = 1 / rInt;
+          stampResistor(nPos, nNeg, rInt);
+          I[nPos] += voltage * g;
+          I[nNeg] -= voltage * g;
+        };
+
+        state.components.forEach(c => {
+          const nA = netIndex[find(`${c.id}:A`)];
+          const nB = netIndex[find(`${c.id}:B`)];
+          const vDiff = V[nA] - V[nB];
+
+          switch (c.type) {
+            case 'battery':
+              stampVoltageSource(nA, nB, 9.0, 0.5);
+              break;
+            case 'resistor':
+              stampResistor(nA, nB, c.ohms || 330);
+              break;
+            case 'switch':
+              stampResistor(nA, nB, c.closed ? 0.02 : 1e8);
+              break;
+            case 'voltmeter':
+              stampResistor(nA, nB, 1e7); // High impedance
+              break;
+            case 'ammeter':
+              stampResistor(nA, nB, 0.1); // Low shunt resistance
+              break;
+            case 'led_a': {
+              // Red LED: Forward voltage Vf = 1.8V
+              const vf = 1.8;
+              if (vDiff > vf) {
+                stampVoltageSource(nA, nB, vf, 18);
+              } else {
+                stampResistor(nA, nB, 1e7);
+              }
+              break;
+            }
+            case 'led_b': {
+              // Cyan LED: Forward voltage Vf = 3.0V
+              const vf = 3.0;
+              if (vDiff > vf) {
+                stampVoltageSource(nA, nB, vf, 20);
+              } else {
+                stampResistor(nA, nB, 1e7);
+              }
+              break;
+            }
+            case 'buzzer': {
+              // Piezo Buzzer: activates above 2.2V
+              if (vDiff > 2.2) {
+                stampResistor(nA, nB, 220);
+              } else {
+                stampResistor(nA, nB, 1e6);
+              }
+              break;
+            }
+          }
+        });
+
+        // Pin Ground Node V[gndNode] = 0
+        for (let j = 0; j < N; j++) {
+          G[gndNode][j] = 0;
+          G[j][gndNode] = 0;
+        }
+        G[gndNode][gndNode] = 1;
+        I[gndNode] = 0;
+
+        // Add tiny leak conductance to ground on floating nodes for numerical stability
+        for (let i = 0; i < N; i++) {
+          if (i !== gndNode) G[i][i] += 1e-9;
+        }
+
+        V = solveLinearSystem(G, I);
+      }
+
+      // 3. Extract Branch Voltages & Currents for Each Component
+      let anyBuzzer = false;
+      let anyOvercurrent = false;
+
+      state.components.forEach(c => {
+        const nA = netIndex[find(`${c.id}:A`)];
+        const nB = netIndex[find(`${c.id}:B`)];
+        const vDrop = V[nA] - V[nB];
+        c.state.voltage = vDrop;
+
+        if (c.type === 'led_a' || c.type === 'led_b') {
+          const vf = c.type === 'led_a' ? 1.8 : 3.0;
+          const rDyn = c.type === 'led_a' ? 18 : 20;
+          const currentAmps = vDrop > vf ? (vDrop - vf) / rDyn : 0;
+          const currentMa = currentAmps * 1000;
+          c.state.currentMa = currentMa;
+          if (currentMa >= 1.2) {
+            c.state.lit = true;
+            c.state.brightness = Math.min(1, currentMa / 22);
+            if (currentMa > 45) {
+              c.state.overcurrent = true;
+              anyOvercurrent = true;
+            }
+          }
+        } else if (c.type === 'buzzer') {
+          const currentMa = vDrop > 2.2 ? (vDrop / 220) * 1000 : 0;
+          c.state.currentMa = currentMa;
+          if (currentMa >= 8) {
+            c.state.active = true;
+            anyBuzzer = true;
+          }
+        } else if (c.type === 'voltmeter') {
+          c.state.reading = vDrop;
+        } else if (c.type === 'ammeter') {
+          const currentMa = (vDrop / 0.1) * 1000;
+          c.state.currentMa = currentMa;
+          c.state.reading = currentMa;
+        }
+      });
+
+      updateBuzzerAudio(anyBuzzer);
+      if (anyOvercurrent) {
+        updateSimBadge('⚠️ HIGH LED CURRENT! ADD RESISTOR', true);
+      } else {
+        updateSimBadge('⚡ LIVE CIRCUIT ENGINE: ACTIVE', false);
+      }
+    }
+
+    // Gaussian elimination with partial pivoting
+    function solveLinearSystem(A, b) {
+      const n = b.length;
+      const M = A.map((row, i) => [...row, b[i]]);
+
+      for (let col = 0; col < n; col++) {
+        let maxRow = col;
+        for (let row = col + 1; row < n; row++) {
+          if (Math.abs(M[row][col]) > Math.abs(M[maxRow][col])) maxRow = row;
+        }
+        [M[col], M[maxRow]] = [M[maxRow], M[col]];
+        if (Math.abs(M[col][col]) < 1e-12) continue;
+
+        for (let row = col + 1; row < n; row++) {
+          const factor = M[row][col] / M[col][col];
+          for (let j = col; j <= n; j++) {
+            M[row][j] -= factor * M[col][j];
+          }
+        }
+      }
+
+      const x = new Array(n).fill(0);
+      for (let i = n - 1; i >= 0; i--) {
+        if (Math.abs(M[i][i]) < 1e-12) continue;
+        let sum = M[i][n];
+        for (let j = i + 1; j < n; j++) {
+          sum -= M[i][j] * x[j];
+        }
+        x[i] = sum / M[i][i];
+      }
+      return x;
+    }
+
+    function updateSimBadge(text, isWarning) {
+      const el = document.getElementById('simStatusBadge');
+      el.textContent = text;
+      if (isWarning) {
+        el.className = 'px-2.5 py-1 rounded-full text-[11px] font-y2k font-bold bg-pink-500/25 border border-pink-500 text-pink-600 dark:text-pink-300 animate-pulse';
+      } else {
+        el.className = 'px-2.5 py-1 rounded-full text-[11px] font-y2k font-bold bg-cyan-500/20 border border-cyan-400 text-cyan-600 dark:text-cyan-300';
+      }
+    }
+
+    /* ==========================================================================
+       9. SVG RENDERING: REALISTIC COMPONENTS (DIGITAL) vs SCHEMATIC SYMBOLS (CV)
+       ========================================================================== */
+    function renderCircuitBoard() {
+      const wiresLayer = document.getElementById('wiresLayer');
+      const compsLayer = document.getElementById('componentsLayer');
+      wiresLayer.innerHTML = '';
+      compsLayer.innerHTML = '';
+
+      const isSymbol = state.appMode === 'cv';
+
+      // 1. Render Wires
+      state.wires.forEach(w => {
+        const c1 = state.components.find(c => c.id === w.fromComp);
+        const c2 = state.components.find(c => c.id === w.toComp);
+        if (!c1 || !c2) return;
+
+        const p1 = getPinWorldPositions(c1)[w.fromPin];
+        const p2 = getPinWorldPositions(c2)[w.toPin];
+        const spec = WIRE_SPECS[w.wireType] || WIRE_SPECS.red;
+
+        const dx = Math.abs(p2.x - p1.x);
+        const sag = Math.min(55, 20 + dx * 0.15);
+        const pathD = `M ${p1.x} ${p1.y} C ${p1.x} ${p1.y + sag}, ${p2.x} ${p2.y + sag}, ${p2.x} ${p2.y}`;
+
+        const g = document.createElementNS('http://www.w3.org/2000/svg', 'g');
+        g.setAttribute('class', 'cursor-pointer group');
+        g.onclick = (e) => {
+          e.stopPropagation();
+          state.wires = state.wires.filter(item => item.id !== w.id);
+          playUiBeep(380);
+          runCircuitSimulation();
+          renderCircuitBoard();
+          showToast("Wire disconnected", "✂️");
+        };
+
+        // Outer insulation / schematic line
+        const path = document.createElementNS('http://www.w3.org/2000/svg', 'path');
+        path.setAttribute('d', pathD);
+        path.setAttribute('fill', 'none');
+        path.setAttribute('stroke', spec.stroke);
+        path.setAttribute('stroke-width', isSymbol ? '3' : '5');
+        path.setAttribute('stroke-linecap', 'round');
+
+        // Highlight sheen for realistic mode
+        const sheen = document.createElementNS('http://www.w3.org/2000/svg', 'path');
+        sheen.setAttribute('d', pathD);
+        sheen.setAttribute('fill', 'none');
+        sheen.setAttribute('stroke', 'rgba(255,255,255,0.45)');
+        sheen.setAttribute('stroke-width', '1.4');
+        sheen.setAttribute('stroke-linecap', 'round');
+
+        g.appendChild(path);
+        if (!isSymbol) g.appendChild(sheen);
+        wiresLayer.appendChild(g);
+      });
+
+      // 2. Render Components
+      state.components.forEach(comp => {
+        const g = document.createElementNS('http://www.w3.org/2000/svg', 'g');
+        g.setAttribute('transform', `translate(${comp.x}, ${comp.y}) rotate(${comp.rotation})`);
+        g.setAttribute('class', 'cursor-grab');
+        g.dataset.compId = comp.id;
+
+        // Selection Halo
+        if (state.selectedCompId === comp.id) {
+          const halo = document.createElementNS('http://www.w3.org/2000/svg', 'rect');
+          halo.setAttribute('x', '-58');
+          halo.setAttribute('y', '-38');
+          halo.setAttribute('width', '116');
+          halo.setAttribute('height', '76');
+          halo.setAttribute('rx', '16');
+          halo.setAttribute('fill', 'rgba(0, 229, 255, 0.08)');
+          halo.setAttribute('stroke', '#ff1493');
+          halo.setAttribute('stroke-width', '2');
+          halo.setAttribute('stroke-dasharray', '5,3');
+          g.appendChild(halo);
+        }
+
+        // Body Artwork (Schematic Symbol vs Realistic Component)
+        const bodyGroup = document.createElementNS('http://www.w3.org/2000/svg', 'g');
+        bodyGroup.innerHTML = isSymbol ? getSchematicSymbolSVG(comp) : getRealisticComponentSVG(comp);
+        if (comp.type === 'switch') {
+          bodyGroup.setAttribute('class', 'cursor-pointer');
+        }
+        g.appendChild(bodyGroup);
+
+        // Terminal Pins A (Left) and B (Right)
+        const pins = [
+          { key: 'A', cx: -48, cy: 0, label: (comp.type === 'resistor' || comp.type === 'switch') ? '1' : '+' },
+          { key: 'B', cx: 48,  cy: 0, label: (comp.type === 'resistor' || comp.type === 'switch') ? '2' : '-' }
+        ];
+
+        pins.forEach(p => {
+          const isPending = state.pendingPin && state.pendingPin.compId === comp.id && state.pendingPin.pinKey === p.key;
+          const pinCircle = document.createElementNS('http://www.w3.org/2000/svg', 'circle');
+          pinCircle.setAttribute('cx', p.cx);
+          pinCircle.setAttribute('cy', p.cy);
+          pinCircle.setAttribute('r', isPending ? '9' : '7');
+          pinCircle.setAttribute('fill', isPending ? '#ff1493' : (p.label === '+' ? '#ff2a85' : '#00e5ff'));
+          pinCircle.setAttribute('stroke', '#ffffff');
+          pinCircle.setAttribute('stroke-width', '2');
+          pinCircle.setAttribute('class', 'cursor-crosshair');
+
+          pinCircle.onpointerdown = (e) => {
+            e.stopPropagation();
+            handlePinClick(comp.id, p.key);
+          };
+
+          const pinText = document.createElementNS('http://www.w3.org/2000/svg', 'text');
+          pinText.setAttribute('x', p.cx);
+          pinText.setAttribute('y', '-11');
+          pinText.setAttribute('text-anchor', 'middle');
+          pinText.setAttribute('font-size', '10');
+          pinText.setAttribute('font-weight', 'bold');
+          pinText.setAttribute('font-family', 'Orbitron, sans-serif');
+          pinText.setAttribute('fill', state.theme === 'dark' ? '#e2e8f0' : '#1e293b');
+          pinText.textContent = p.label;
+
+          g.appendChild(pinCircle);
+          g.appendChild(pinText);
+        });
+
+        compsLayer.appendChild(g);
+      });
+    }
+
+    // SCHEMATIC SYMBOL FORMAT (USED IN COMPUTER VISION MODE)
+    function getSchematicSymbolSVG(comp) {
+      const strokeMain = state.theme === 'dark' ? '#00f0ff' : '#0284c7';
+      const strokePink = '#ff1493';
+      const txtColor = state.theme === 'dark' ? '#f8fafc' : '#0f172a';
+
+      switch (comp.type) {
+        case 'battery':
+          return `
+            <line x1="-48" y1="0" x2="-10" y2="0" stroke="${strokeMain}" stroke-width="3"/>
+            <line x1="-10" y1="-20" x2="-10" y2="20" stroke="${strokePink}" stroke-width="4"/>
+            <line x1="6" y1="-10" x2="6" y2="10" stroke="${strokeMain}" stroke-width="4"/>
+            <line x1="6" y1="0" x2="48" y2="0" stroke="${strokeMain}" stroke-width="3"/>
+            <text x="0" y="32" text-anchor="middle" font-size="10" font-family="Orbitron" font-weight="bold" fill="${txtColor}">9V DC</text>
+          `;
+        case 'led_a':
+        case 'led_b': {
+          const isA = comp.type === 'led_a';
+          const col = isA ? '#ff1493' : '#00e5ff';
+          const glowAttr = comp.state.lit ? `filter="url(#${isA ? 'glowRed' : 'glowCyan'})"` : '';
+          return `
+            <line x1="-48" y1="0" x2="-16" y2="0" stroke="${col}" stroke-width="3"/>
+            <polygon points="-16,-14 -16,14 14,0" fill="${comp.state.lit ? col : 'transparent'}" stroke="${col}" stroke-width="3" ${glowAttr}/>
+            <line x1="14" y1="-14" x2="14" y2="14" stroke="${col}" stroke-width="3"/>
+            <line x1="14" y1="0" x2="48" y2="0" stroke="${col}" stroke-width="3"/>
+            <path d="M 4 -18 L 14 -28 M 12 -15 L 22 -25" stroke="${col}" stroke-width="2"/>
+            <text x="0" y="30" text-anchor="middle" font-size="10" font-family="Orbitron" font-weight="bold" fill="${txtColor}">${isA ? 'LED A' : 'LED B'} ${comp.state.lit ? '●' : ''}</text>
+          `;
+        }
+        case 'resistor': {
+          const label = comp.ohms >= 1000 ? `${comp.ohms/1000}kΩ` : `${comp.ohms}Ω`;
+          return `
+            <polyline points="-48,0 -28,0 -23,-11 -14,11 -5,-11 4,11 13,-11 22,11 27,0 48,0" fill="none" stroke="${strokeMain}" stroke-width="3" stroke-linejoin="round"/>
+            <text x="0" y="28" text-anchor="middle" font-size="10" font-family="Orbitron" font-weight="bold" fill="${txtColor}">${label}</text>
+          `;
+        }
+        case 'switch':
+          return `
+            <line x1="-48" y1="0" x2="-18" y2="0" stroke="${strokePink}" stroke-width="3"/>
+            <circle cx="-18" cy="0" r="4" fill="${strokePink}"/>
+            <line x1="-18" y1="0" x2="16" y2="${comp.closed ? '0' : '-18'}" stroke="${strokePink}" stroke-width="3.5" stroke-linecap="round"/>
+            <circle cx="18" cy="0" r="4" fill="${strokePink}"/>
+            <line x1="18" y1="0" x2="48" y2="0" stroke="${strokePink}" stroke-width="3"/>
+            <text x="0" y="28" text-anchor="middle" font-size="9" font-family="Orbitron" font-weight="bold" fill="${txtColor}">${comp.closed ? 'SW:CLOSED' : 'SW:OPEN'}</text>
+          `;
+        case 'buzzer':
+          return `
+            <line x1="-48" y1="0" x2="-14" y2="0" stroke="${strokeMain}" stroke-width="3"/>
+            <rect x="-14" y="-14" width="16" height="28" fill="none" stroke="${strokePink}" stroke-width="3"/>
+            <polygon points="2,-14 18,-22 18,22 2,14" fill="${comp.state.active ? 'rgba(255,20,147,0.35)' : 'none'}" stroke="${strokePink}" stroke-width="3"/>
+            <line x1="18" y1="0" x2="48" y2="0" stroke="${strokeMain}" stroke-width="3"/>
+            <text x="0" y="34" text-anchor="middle" font-size="9" font-family="Orbitron" font-weight="bold" fill="${txtColor}">${comp.state.active ? 'BUZZ ♪' : 'BUZZER'}</text>
+          `;
+        case 'voltmeter':
+          return `
+            <line x1="-48" y1="0" x2="-20" y2="0" stroke="${strokeMain}" stroke-width="3"/>
+            <circle cx="0" cy="0" r="20" fill="rgba(0,229,255,0.12)" stroke="${strokeMain}" stroke-width="3"/>
+            <text x="0" y="5" text-anchor="middle" font-size="15" font-family="Orbitron" font-weight="bold" fill="${txtColor}">V</text>
+            <line x1="20" y1="0" x2="48" y2="0" stroke="${strokeMain}" stroke-width="3"/>
+            <text x="0" y="32" text-anchor="middle" font-size="10" font-family="VT323" fill="${strokePink}">${comp.state.reading.toFixed(2)} V</text>
+          `;
+        case 'ammeter':
+          return `
+            <line x1="-48" y1="0" x2="-20" y2="0" stroke="${strokePink}" stroke-width="3"/>
+            <circle cx="0" cy="0" r="20" fill="rgba(255,20,147,0.12)" stroke="${strokePink}" stroke-width="3"/>
+            <text x="0" y="5" text-anchor="middle" font-size="15" font-family="Orbitron" font-weight="bold" fill="${txtColor}">A</text>
+            <line x1="20" y1="0" x2="48" y2="0" stroke="${strokePink}" stroke-width="3"/>
+            <text x="0" y="32" text-anchor="middle" font-size="10" font-family="VT323" fill="${strokeMain}">${comp.state.reading.toFixed(1)} mA</text>
+          `;
+      }
+    }
+
+    // REALISTIC COMPONENT ARTWORK (USED IN DIGITAL STUDIO MODE)
+    function getRealisticComponentSVG(comp) {
+      switch (comp.type) {
+        case 'battery':
+          return `
+            <line x1="-48" y1="0" x2="-34" y2="0" stroke="#ef4444" stroke-width="4"/>
+            <line x1="34" y1="0" x2="48" y2="0" stroke="#334155" stroke-width="4"/>
+            <rect x="-34" y="-20" width="68" height="40" rx="6" fill="#1e293b" stroke="#94a3b8" stroke-width="1.5"/>
+            <rect x="-34" y="-20" width="22" height="40" rx="5" fill="#f59e0b"/>
+            <rect x="-40" y="-8" width="6" height="16" rx="2" fill="url(#metalGrad)"/>
+            <rect x="34" y="-8" width="6" height="16" rx="2" fill="url(#metalGrad)"/>
+            <text x="6" y="4" text-anchor="middle" font-size="11" font-family="Orbitron" font-weight="bold" fill="#00e5ff">9V</text>
+            <text x="-23" y="4" text-anchor="middle" font-size="11" font-weight="bold" fill="#0f172a">+</text>
+          `;
+        case 'led_a':
+        case 'led_b': {
+          const isA = comp.type === 'led_a';
+          const baseCol = isA ? '#dc2626' : '#0284c7';
+          const litCol  = isA ? '#ff3b7f' : '#38f9ff';
+          const filter  = comp.state.lit ? `filter="url(#${isA ? 'glowRed' : 'glowCyan'})"` : '';
+          return `
+            <line x1="-48" y1="0" x2="-16" y2="0" stroke="url(#metalGrad)" stroke-width="3.5"/>
+            <line x1="16" y1="0" x2="48" y2="0" stroke="url(#metalGrad)" stroke-width="3.5"/>
+            ${comp.state.lit ? `<circle cx="0" cy="0" r="26" fill="${litCol}" opacity="0.42" ${filter}/>` : ''}
+            <circle cx="0" cy="0" r="17" fill="${comp.state.lit ? litCol : baseCol}" stroke="#ffffff" stroke-width="1.5" ${filter}/>
+            <ellipse cx="-5" cy="-6" rx="5" ry="3" transform="rotate(-25 -5 -6)" fill="rgba(255,255,255,0.65)"/>
+            <text x="0" y="30" text-anchor="middle" font-size="9" font-family="Orbitron" font-weight="bold" fill="${state.theme === 'dark' ? '#fff' : '#0f172a'}">${isA ? 'LED A' : 'LED B'}</text>
+          `;
+        }
+        case 'resistor': {
+          // EIA Color bands based on Ohms
+          const bands = comp.ohms === 100 ? ['#78350f', '#0f172a', '#78350f']
+                      : comp.ohms === 330 ? ['#f97316', '#f97316', '#78350f']
+                      : comp.ohms === 1000 ? ['#78350f', '#0f172a', '#dc2626']
+                      : ['#78350f', '#0f172a', '#f97316'];
+          const label = comp.ohms >= 1000 ? `${comp.ohms/1000}kΩ` : `${comp.ohms}Ω`;
+          return `
+            <line x1="-48" y1="0" x2="-24" y2="0" stroke="url(#metalGrad)" stroke-width="3.5"/>
+            <line x1="24" y1="0" x2="48" y2="0" stroke="url(#metalGrad)" stroke-width="3.5"/>
+            <rect x="-24" y="-10" width="48" height="20" rx="8" fill="#fde68a" stroke="#b45309" stroke-width="1.5"/>
+            <rect x="-15" y="-10" width="4" height="20" fill="${bands[0]}"/>
+            <rect x="-5"  y="-10" width="4" height="20" fill="${bands[1]}"/>
+            <rect x="5"   y="-10" width="4" height="20" fill="${bands[2]}"/>
+            <rect x="15"  y="-10" width="3" height="20" fill="#eab308"/>
+            <text x="0" y="25" text-anchor="middle" font-size="9" font-family="Orbitron" font-weight="bold" fill="${state.theme === 'dark' ? '#fff' : '#0f172a'}">${label}</text>
+          `;
+        }
+        case 'switch':
+          return `
+            <line x1="-48" y1="0" x2="-22" y2="0" stroke="url(#metalGrad)" stroke-width="3.5"/>
+            <line x1="22" y1="0" x2="48" y2="0" stroke="url(#metalGrad)" stroke-width="3.5"/>
+            <rect x="-24" y="-18" width="48" height="36" rx="9" fill="#1e293b" stroke="${comp.closed ? '#00e5ff' : '#ff1493'}" stroke-width="2.2"/>
+            <rect x="-15" y="-9" width="30" height="18" rx="5" fill="#090617"/>
+            <rect x="${comp.closed ? '1' : '-13'}" y="-7" width="12" height="14" rx="3.5" fill="${comp.closed ? '#00e5ff' : '#ff1493'}"/>
+            <text x="0" y="31" text-anchor="middle" font-size="9" font-family="Orbitron" font-weight="bold" fill="${state.theme === 'dark' ? '#fff' : '#0f172a'}">${comp.closed ? 'SW: ON' : 'SW: OFF'}</text>
+          `;
+        case 'buzzer':
+          return `
+            <line x1="-48" y1="0" x2="-22" y2="0" stroke="url(#metalGrad)" stroke-width="3.5"/>
+            <line x1="22" y1="0" x2="48" y2="0" stroke="url(#metalGrad)" stroke-width="3.5"/>
+            <circle cx="0" cy="0" r="22" fill="#1e293b" stroke="#64748b" stroke-width="2.5"/>
+            <circle cx="0" cy="0" r="14" fill="#0f172a" stroke="#334155" stroke-width="1.5"/>
+            <circle cx="0" cy="0" r="4" fill="${comp.state.active ? '#ff1493' : '#94a3b8'}"/>
+            ${comp.state.active ? `<circle cx="0" cy="0" r="28" fill="none" stroke="#ff1493" stroke-width="2" stroke-dasharray="4,4"/>` : ''}
+            <text x="0" y="34" text-anchor="middle" font-size="9" font-family="Orbitron" font-weight="bold" fill="${state.theme === 'dark' ? '#fff' : '#0f172a'}">BUZZER</text>
+          `;
+        case 'voltmeter':
+          return `
+            <line x1="-48" y1="0" x2="-28" y2="0" stroke="#ef4444" stroke-width="3.5"/>
+            <line x1="28" y1="0" x2="48" y2="0" stroke="#334155" stroke-width="3.5"/>
+            <rect x="-28" y="-20" width="56" height="40" rx="8" fill="#facc15" stroke="#854d0e" stroke-width="2"/>
+            <rect x="-22" y="-12" width="44" height="18" rx="3" fill="#0f172a"/>
+            <text x="0" y="1" text-anchor="middle" font-size="12" font-family="VT323" fill="#00f0ff">${comp.state.reading.toFixed(2)}V</text>
+            <text x="0" y="15" text-anchor="middle" font-size="7" font-family="Orbitron" font-weight="bold" fill="#0f172a">VOLTMETER</text>
+          `;
+        case 'ammeter':
+          return `
+            <line x1="-48" y1="0" x2="-28" y2="0" stroke="#ef4444" stroke-width="3.5"/>
+            <line x1="28" y1="0" x2="48" y2="0" stroke="#334155" stroke-width="3.5"/>
+            <rect x="-28" y="-20" width="56" height="40" rx="8" fill="#06b6d4" stroke="#155e75" stroke-width="2"/>
+            <rect x="-22" y="-12" width="44" height="18" rx="3" fill="#0f172a"/>
+            <text x="0" y="1" text-anchor="middle" font-size="12" font-family="VT323" fill="#ff69b4">${comp.state.reading.toFixed(1)}mA</text>
+            <text x="0" y="15" text-anchor="middle" font-size="7" font-family="Orbitron" font-weight="bold" fill="#0f172a">AMMETER</text>
+          `;
+      }
+    }
+
+    /* ==========================================================================
+       10. POINTER / TOUCH DRAGGING & WIRE PIN CONNECTION INTERACTION
+       ========================================================================== */
+    function handlePinClick(compId, pinKey) {
+      playUiBeep(660);
+      if (!state.pendingPin) {
+        state.pendingPin = { compId, pinKey };
+        document.getElementById('tempWirePath').classList.remove('hidden');
+        renderCircuitBoard();
+        showToast("Now click a second pin to complete the wire!", "⚡");
+      } else {
+        if (state.pendingPin.compId === compId && state.pendingPin.pinKey === pinKey) {
+          // Cancel wire
+          state.pendingPin = null;
+          document.getElementById('tempWirePath').classList.add('hidden');
+          renderCircuitBoard();
+          return;
+        }
+        // Prevent duplicate wire between exact same two pins
+        const exists = state.wires.some(w =>
+          (w.fromComp === state.pendingPin.compId && w.fromPin === state.pendingPin.pinKey && w.toComp === compId && w.toPin === pinKey) ||
+          (w.toComp === state.pendingPin.compId && w.toPin === state.pendingPin.pinKey && w.fromComp === compId && w.fromPin === pinKey)
+        );
+        if (!exists) {
+          state.wires.push({
+            id: `wire_${state.nextId++}`,
+            fromComp: state.pendingPin.compId,
+            fromPin: state.pendingPin.pinKey,
+            toComp: compId,
+            toPin: pinKey,
+            wireType: state.selectedWireType
+          });
+          playUiBeep(840);
+        }
+        state.pendingPin = null;
+        document.getElementById('tempWirePath').classList.add('hidden');
+        runCircuitSimulation();
+        renderCircuitBoard();
+      }
+    }
+
+    function setupCanvasPointerEvents() {
+      const svg = document.getElementById('circuitSvg');
+
+      svg.addEventListener('pointerdown', (e) => {
+        const compGroup = e.target.closest('[data-comp-id]');
+        const pt = getSvgCoords(svg, e.clientX, e.clientY);
+
+        if (compGroup) {
+          const compId = compGroup.dataset.compId;
+          state.selectedCompId = compId;
+          const comp = state.components.find(c => c.id === compId);
+          if (comp) {
+            state.draggingCompId = compId;
+            state.dragOffset = { x: pt.x - comp.x, y: pt.y - comp.y };
+            state.pointerDownInfo = { compId, x: pt.x, y: pt.y, time: Date.now() };
+            if (comp.type === 'resistor') {
+              setResistorValue(comp.ohms);
+            }
+          }
+          renderCircuitBoard();
+        } else {
+          state.selectedCompId = null;
+          state.pointerDownInfo = null;
+          if (state.pendingPin) {
+            state.pendingPin = null;
+            document.getElementById('tempWirePath').classList.add('hidden');
+          }
+          renderCircuitBoard();
+        }
+      });
+
+      svg.addEventListener('pointermove', (e) => {
+        const pt = getSvgCoords(svg, e.clientX, e.clientY);
+
+        // Update Virtual Hand cursor in CV mode if active
+        if (state.appMode === 'cv' && state.simulatedHand) {
+          updateSimulatedHandFromPointer(pt.x, pt.y);
+        }
+
+        if (state.draggingCompId) {
+          const comp = state.components.find(c => c.id === state.draggingCompId);
+          if (comp) {
+            // Only drag if moved past click deadzone so clicking a switch feels rock-solid
+            const movedDist = state.pointerDownInfo
+              ? Math.hypot(pt.x - state.pointerDownInfo.x, pt.y - state.pointerDownInfo.y)
+              : 10;
+            if (movedDist >= 5) {
+              comp.x = Math.max(55, Math.min(svg.clientWidth - 55, Math.round((pt.x - state.dragOffset.x) / 12) * 12));
+              comp.y = Math.max(45, Math.min(svg.clientHeight - 45, Math.round((pt.y - state.dragOffset.y) / 12) * 12));
+              renderCircuitBoard();
+            }
+          }
+        }
+
+        if (state.pendingPin) {
+          const c1 = state.components.find(c => c.id === state.pendingPin.compId);
+          if (c1) {
+            const p1 = getPinWorldPositions(c1)[state.pendingPin.pinKey];
+            const tempPath = document.getElementById('tempWirePath');
+            tempPath.setAttribute('d', `M ${p1.x} ${p1.y} L ${pt.x} ${pt.y}`);
+            tempPath.setAttribute('stroke', WIRE_SPECS[state.selectedWireType].color);
+          }
+        }
+      });
+
+      window.addEventListener('pointerup', (e) => {
+        if (state.pointerDownInfo) {
+          const pt = getSvgCoords(svg, e.clientX, e.clientY);
+          const dist = Math.hypot(pt.x - state.pointerDownInfo.x, pt.y - state.pointerDownInfo.y);
+          // Toggle switch on click/tap in Digital Studio
+          if (dist < 8) {
+            const comp = state.components.find(c => c.id === state.pointerDownInfo.compId);
+            if (comp && comp.type === 'switch') {
+              comp.closed = !comp.closed;
+              playUiBeep(comp.closed ? 780 : 440);
+              runCircuitSimulation();
+              renderCircuitBoard();
+              showToast(`Switch toggled ${comp.closed ? 'ON (Closed)' : 'OFF (Open)'}`, comp.closed ? '⚡' : '🔌');
+            }
+          }
+        }
+        state.draggingCompId = null;
+        state.pointerDownInfo = null;
+      });
+
+      window.addEventListener('keydown', (e) => {
+        if (e.target.tagName === 'INPUT' || e.target.tagName === 'TEXTAREA') return;
+        if (e.key === 'r' || e.key === 'R') rotateSelected();
+        if (e.key === 'Delete' || e.key === 'Backspace') deleteSelected();
+        if (state.appMode === 'cv' && state.simulatedHand) {
+          if (e.key === ' ') { e.preventDefault(); triggerVirtualSnap(); }
+          if (e.key === 'c' || e.key === 'C') triggerVirtualClap();
+          if (e.key === '1') setVirtualGesture('POINT');
+          if (e.key === '2') setVirtualGesture('PINCH');
+          if (e.key === '3') setVirtualGesture('TWO_PALM');
+          if (e.key === '4') setVirtualGesture('FIST');
+        }
+      });
+    }
+
+    function getSvgCoords(svg, clientX, clientY) {
+      const rect = svg.getBoundingClientRect();
+      return {
+        x: clientX - rect.left,
+        y: clientY - rect.top
+      };
+    }
+
+    /* ==========================================================================
+       11. COMPUTER VISION HAND-TRACKING ENGINE (MEDIAPIPE HANDS + GESTURE CONTROL)
+           - POINT INDEX FINGER: Draw wire from starting node to target node
+           - FIST / OPEN PALM: Stops wire tracking immediately
+           - PINCH: Grab & move individual component
+           - FINGER SNAP OVER TOGGLE: Toggles switch on/off
+           - TWO OPEN PALMS MOVING: Moves entire circuit of all pieces together
+       ========================================================================== */
+    let cvAnimFrame = null;
+    let lastPinchState = false;
+
+    async function initComputerVision() {
+      const video = document.getElementById('cvWebcamVideo');
+      const statusLabel = document.getElementById('cvStatusLabel');
+      statusLabel.textContent = 'CV CAMERA: REQUESTING ACCESS...';
+
+      startCvOverlayLoop();
+
+      try {
+        const stream = await navigator.mediaDevices.getUserMedia({
+          video: { width: 640, height: 480, facingMode: 'user' },
+          audio: false
+        });
+        video.srcObject = stream;
+        state.cvActive = true;
+        statusLabel.textContent = 'CV CAMERA: ONLINE (2-HAND TRACKING)';
+
+        if (typeof Hands !== 'undefined') {
+          state.cvHands = new Hands({
+            locateFile: (file) => `https://cdn.jsdelivr.net/npm/@mediapipe/hands/${file}`
+          });
+          state.cvHands.setOptions({
+            maxNumHands: 2,
+            modelComplexity: 1,
+            minDetectionConfidence: 0.65,
+            minTrackingConfidence: 0.6
+          });
+          state.cvHands.onResults(onHandTrackingResults);
+
+          const processFrame = async () => {
+            if (state.appMode !== 'cv' || !state.cvActive) return;
+            if (video.readyState >= 2) {
+              await state.cvHands.send({ image: video });
+            }
+            requestAnimationFrame(processFrame);
+          };
+          requestAnimationFrame(processFrame);
+        }
+      } catch (err) {
+        statusLabel.textContent = 'CV DEMO MODE (NO CAMERA — VIRTUAL HAND ON)';
+        state.simulatedHand = true;
+        document.getElementById('simHandBtn').textContent = '🖐️ VIRTUAL HAND: ON';
+        document.getElementById('virtualGestureBar').classList.remove('hidden');
+        document.getElementById('virtualGestureBar').classList.add('flex');
+        showToast("Camera unavailable — Virtual Hand Simulator activated!", "🖐️");
+      }
+    }
+
+    function stopComputerVision() {
+      state.cvActive = false;
+      state.cvDrawingWire = null;
+      state.pendingPin = null;
+      state.twoPalmAnchor = null;
+      document.getElementById('tempWirePath').classList.add('hidden');
+      const video = document.getElementById('cvWebcamVideo');
+      if (video.srcObject) {
+        video.srcObject.getTracks().forEach(t => t.stop());
+        video.srcObject = null;
+      }
+      if (cvAnimFrame) cancelAnimationFrame(cvAnimFrame);
+    }
+
+    function toggleSimulatedHand() {
+      state.simulatedHand = !state.simulatedHand;
+      document.getElementById('simHandBtn').textContent = state.simulatedHand ? '🖐️ VIRTUAL HAND: ON' : '🖐️ VIRTUAL HAND: OFF';
+      const bar = document.getElementById('virtualGestureBar');
+      if (state.simulatedHand) {
+        bar.classList.remove('hidden');
+        bar.classList.add('flex');
+        state.handCursor.visible = true;
+      } else {
+        bar.classList.add('hidden');
+        bar.classList.remove('flex');
+        state.handCursor.visible = false;
+        cancelCvWireDrawing();
+      }
+    }
+
+    function setVirtualGesture(gesture) {
+      state.virtualGesture = gesture;
+      ['POINT', 'PINCH', 'TWO_PALM', 'FIST'].forEach(g => {
+        const btn = document.getElementById(`vg-${g}`);
+        if (btn) {
+          btn.className = g === gesture
+            ? 'px-2 py-0.5 rounded-lg text-[10px] font-y2k font-bold bg-cyan-400 text-slate-900'
+            : 'px-2 py-0.5 rounded-lg text-[10px] font-y2k font-bold';
+        }
+      });
+      if (gesture === 'FIST' || gesture === 'TWO_PALM') {
+        cancelCvWireDrawing();
+      }
+      if (gesture !== 'TWO_PALM') {
+        state.twoPalmAnchor = null;
+      }
+      if (gesture !== 'PINCH') {
+        state.draggingCompId = null;
+        lastPinchState = false;
+      }
+      updateSimulatedHandFromPointer(state.handCursor.x, state.handCursor.y);
+    }
+
+    function triggerVirtualSnap() {
+      checkAndTriggerSnapAt(state.handCursor.x, state.handCursor.y);
+    }
+
+    function triggerVirtualClap() {
+      triggerClapClear(state.handCursor.x, state.handCursor.y);
+    }
+
+    function triggerVirtualThumbsUp() {
+      triggerThumbsUpSubmit(state.handCursor.x, state.handCursor.y);
+    }
+
+    function isPointOverDeleteBin(x, y) {
+      const stage = document.getElementById('workbenchStage');
+      const bin = document.getElementById('cvDeleteBin');
+      if (!stage || !bin || bin.classList.contains('hidden')) return false;
+
+      const stageRect = stage.getBoundingClientRect();
+      const binRect = bin.getBoundingClientRect();
+      const clientX = stageRect.left + x;
+      const clientY = stageRect.top + y;
+
+      return (
+        clientX >= binRect.left - 14 &&
+        clientX <= binRect.right + 14 &&
+        clientY >= binRect.top - 14 &&
+        clientY <= binRect.bottom + 14
+      );
+    }
+
+    function highlightCvDeleteBin(isActive) {
+      const bin = document.getElementById('cvDeleteBin');
+      if (!bin) return;
+      if (isActive) {
+        bin.classList.add('scale-110', 'ring-4', 'ring-pink-500', 'bg-pink-500/25');
+      } else {
+        bin.classList.remove('scale-110', 'ring-4', 'ring-pink-500', 'bg-pink-500/25');
+      }
+    }
+
+    function toggleCvGuideCollapse() {
+      const list = document.getElementById('cvGestureGuideList');
+      const btn = document.getElementById('cvGuideToggleBtn');
+      const isHidden = list.classList.toggle('hidden');
+      btn.textContent = isHidden ? '+' : '−';
+    }
+
+    function renderCvOnScreenTray() {
+      const grid = document.getElementById('cvOnScreenItemsGrid');
+      const quickBar = document.getElementById('cvTrayQuickSelectors');
+      if (!grid || !quickBar) return;
+
+      quickBar.innerHTML = `
+        <button data-cv-wire-type="red" onclick="selectWireType('red')" class="cv-tray-tile px-1.5 py-0.5 rounded text-[9px] font-y2k font-bold border ${state.selectedWireType === 'red' ? 'border-pink-500 bg-pink-500/25' : 'border-cyan-400/40'} text-red-500">RED</button>
+        <button data-cv-wire-type="black" onclick="selectWireType('black')" class="cv-tray-tile px-1.5 py-0.5 rounded text-[9px] font-y2k font-bold border ${state.selectedWireType === 'black' ? 'border-pink-500 bg-pink-500/25' : 'border-cyan-400/40'}">BLK</button>
+        <button data-cv-wire-type="cyber" onclick="selectWireType('cyber')" class="cv-tray-tile px-1.5 py-0.5 rounded text-[9px] font-y2k font-bold border ${state.selectedWireType === 'cyber' ? 'border-pink-500 bg-pink-500/25' : 'border-cyan-400/40'} text-cyan-500">Y2K</button>
+        <span class="opacity-40 text-[10px]">|</span>
+        ${[100, 330, 1000, 10000].map(ohms => `
+          <button data-cv-res-ohms="${ohms}" onclick="setResistorValue(${ohms})" class="cv-tray-tile px-1.5 py-0.5 rounded text-[9px] font-pixel border ${state.selectedResistorOhms === ohms ? 'border-cyan-400 bg-cyan-400/25 font-bold' : 'border-cyan-400/30'}">${ohms >= 1000 ? (ohms/1000)+'kΩ' : ohms+'Ω'}</button>
+        `).join('')}
+      `;
+
+      grid.innerHTML = '';
+      COMPONENT_CATALOG.forEach(item => {
+        const tile = document.createElement('button');
+        tile.dataset.cvSpawnType = item.type;
+        tile.className = 'cv-tray-tile y2k-btn rounded-xl p-1.5 flex flex-col items-center justify-center gap-0.5 text-center transition-all';
+        tile.onclick = () => {
+          const stage = document.getElementById('workbenchStage');
+          const rect = stage.getBoundingClientRect();
+          spawnComponent(item.type, Math.round((rect.width / 2) / 12) * 12, Math.round((rect.height * 0.42) / 12) * 12);
+          playUiBeep(740);
+        };
+        const shortLabel = item.type === 'resistor'
+          ? (state.selectedResistorOhms >= 1000 ? `${state.selectedResistorOhms/1000}kΩ` : `${state.selectedResistorOhms}Ω`)
+          : item.short;
+        tile.innerHTML = `
+          <div class="w-10 h-6 flex items-center justify-center pointer-events-none">
+            ${getPaletteMiniIcon(item.type, true)}
+          </div>
+          <span class="text-[9px] font-y2k font-bold leading-none pointer-events-none">${shortLabel}</span>
+        `;
+        grid.appendChild(tile);
+      });
+    }
+
+    function getCvTrayTileAt(x, y) {
+      const stage = document.getElementById('workbenchStage');
+      const tray = document.getElementById('cvOnScreenTray');
+      if (!stage || !tray || tray.classList.contains('hidden')) return null;
+
+      const stageRect = stage.getBoundingClientRect();
+      const clientX = stageRect.left + x;
+      const clientY = stageRect.top + y;
+
+      const tiles = tray.querySelectorAll('.cv-tray-tile');
+      for (const tile of tiles) {
+        const r = tile.getBoundingClientRect();
+        if (clientX >= r.left - 4 && clientX <= r.right + 4 && clientY >= r.top - 4 && clientY <= r.bottom + 4) {
+          return tile;
+        }
+      }
+      return null;
+    }
+
+    function highlightCvTrayHover(x, y) {
+      const tray = document.getElementById('cvOnScreenTray');
+      if (!tray || tray.classList.contains('hidden')) return;
+      const hovered = getCvTrayTileAt(x, y);
+      tray.querySelectorAll('.cv-tray-tile').forEach(tile => {
+        if (tile === hovered) {
+          tile.classList.add('ring-2', 'ring-pink-500', 'scale-105');
+        } else {
+          tile.classList.remove('ring-2', 'ring-pink-500', 'scale-105');
+        }
+      });
+    }
+
+    function updateSimulatedHandFromPointer(x, y) {
+      const g = state.virtualGesture;
+      state.handCursor = {
+        x,
+        y,
+        gesture: g,
+        visible: true,
+        handsList: [{ x, y, gesture: g }]
+      };
+
+      highlightCvTrayHover(x, y);
+
+      const statusLabel = document.getElementById('cvStatusLabel');
+      if (g === 'POINT') {
+        highlightCvDeleteBin(false);
+        state.draggingCompId = null;
+        lastPinchState = false;
+        statusLabel.textContent = state.cvDrawingWire
+          ? '☝️ VIRTUAL POINT: MOVE TO TARGET NODE'
+          : '☝️ VIRTUAL POINT: TOUCH NODE TO WIRE';
+        handlePointWireDrawing(x, y);
+      } else if (g === 'PINCH') {
+        cancelCvWireDrawing();
+        statusLabel.textContent = '🤏 VIRTUAL PINCH: MOVE OR DRAG TO BIN';
+        handlePinchComponentMove(x, y, true);
+      } else if (g === 'TWO_PALM') {
+        cancelCvWireDrawing();
+        highlightCvDeleteBin(false);
+        state.draggingCompId = null;
+        lastPinchState = false;
+        statusLabel.textContent = '🙌 VIRTUAL 2-PALMS: MOVING ENTIRE CIRCUIT';
+        handleTwoPalmCircuitMove({ x, y }, { x: x + 60, y });
+      } else {
+        cancelCvWireDrawing();
+        if (lastPinchState) {
+          handlePinchComponentMove(x, y, false);
+        }
+        highlightCvDeleteBin(false);
+        state.draggingCompId = null;
+        lastPinchState = false;
+        statusLabel.textContent = '✊ VIRTUAL FIST: TRACKING PAUSED';
+      }
+    }
+
+    // Classify individual hand landmarks into: 'PINCH' | 'POINT' | 'OPEN_PALM' | 'THUMBS_UP' | 'FIST'
+    function classifySingleHand(landmarks, w, h) {
+      const pt = (idx) => ({ x: (1 - landmarks[idx].x) * w, y: landmarks[idx].y * h });
+      const dist = (a, b) => Math.hypot(a.x - b.x, a.y - b.y);
+
+      const wrist = pt(0);
+      const thumbIp = pt(3), thumbTip = pt(4);
+      const indexMcp = pt(5), indexPip = pt(6), indexTip = pt(8);
+      const middleMcp = pt(9), middlePip = pt(10), middleTip = pt(12);
+      const ringMcp = pt(13), ringPip = pt(14), ringTip = pt(16);
+      const pinkyMcp = pt(17), pinkyPip = pt(18), pinkyTip = pt(20);
+
+      const palmSize = Math.max(24, dist(wrist, middleMcp));
+      const pinchDist = dist(thumbTip, indexTip);
+      const thumbMiddleDist = dist(thumbTip, middleTip);
+
+      const indexExtended  = dist(indexTip, wrist) > dist(indexPip, wrist) * 1.12 && dist(indexTip, indexMcp) > palmSize * 0.52;
+      const middleExtended = dist(middleTip, wrist) > dist(middlePip, wrist) * 1.12 && dist(middleTip, middleMcp) > palmSize * 0.52;
+      const ringExtended   = dist(ringTip, wrist) > dist(ringPip, wrist) * 1.12 && dist(ringTip, ringMcp) > palmSize * 0.48;
+      const pinkyExtended  = dist(pinkyTip, wrist) > dist(pinkyPip, wrist) * 1.12 && dist(pinkyTip, pinkyMcp) > palmSize * 0.44;
+
+      // 1. Pinch (thumb + index tip together while index isn't tucked into a tight fist)
+      if (pinchDist < palmSize * 0.36 && dist(indexTip, indexMcp) > palmSize * 0.30) {
+        return {
+          gesture: 'PINCH',
+          x: (thumbTip.x + indexTip.x) / 2,
+          y: (thumbTip.y + indexTip.y) / 2,
+          palmCenter: middleMcp,
+          palmSize,
+          thumbMiddleDist,
+          middleTip,
+          landmarks
+        };
+      }
+
+      // 2. Pointing Index Finger ONLY (index extended; middle, ring, pinky curled)
+      if (indexExtended && !middleExtended && !ringExtended && !pinkyExtended) {
+        return {
+          gesture: 'POINT',
+          x: indexTip.x,
+          y: indexTip.y,
+          palmCenter: middleMcp,
+          palmSize,
+          thumbMiddleDist,
+          middleTip,
+          landmarks
+        };
+      }
+
+      // 3. Open Palm (all 4 fingers extended)
+      if (indexExtended && middleExtended && ringExtended && pinkyExtended) {
+        return {
+          gesture: 'OPEN_PALM',
+          x: middleMcp.x,
+          y: middleMcp.y,
+          palmCenter: middleMcp,
+          palmSize,
+          thumbMiddleDist,
+          middleTip,
+          landmarks
+        };
+      }
+
+      // 4. Thumbs Up (4 fingers curled, thumb extended clearly upward)
+      const thumbPointingUp =
+        !indexExtended &&
+        !middleExtended &&
+        !ringExtended &&
+        !pinkyExtended &&
+        thumbTip.y < thumbIp.y - palmSize * 0.12 &&
+        thumbTip.y < indexMcp.y - palmSize * 0.16 &&
+        dist(thumbTip, indexMcp) > palmSize * 0.52;
+
+      if (thumbPointingUp) {
+        return {
+          gesture: 'THUMBS_UP',
+          x: thumbTip.x,
+          y: thumbTip.y,
+          palmCenter: middleMcp,
+          palmSize,
+          thumbMiddleDist,
+          middleTip,
+          landmarks
+        };
+      }
+
+      // 5. Fist / Closed Hand (stops wire tracking)
+      return {
+        gesture: 'FIST',
+        x: middleMcp.x,
+        y: middleMcp.y,
+        palmCenter: middleMcp,
+        palmSize,
+        thumbMiddleDist,
+        middleTip,
+        landmarks
+      };
+    }
+
+    function onHandTrackingResults(results) {
+      const stage = document.getElementById('workbenchStage');
+      if (!stage) return;
+      const w = stage.clientWidth;
+      const h = stage.clientHeight;
+
+      const rawHands = results.multiHandLandmarks || [];
+      if (rawHands.length === 0) {
+        state.handCursor.visible = false;
+        state.twoPalmAnchor = null;
+        return;
+      }
+
+      const classified = rawHands.map(lm => classifySingleHand(lm, w, h));
+      const primary = classified[0];
+
+      // 0. Check for TWO-HAND CLAP gesture -> Automatically clear all activity on the screen
+      if (classified.length >= 2) {
+        if (detectClapGesture(classified)) {
+          return;
+        }
+      } else {
+        state.clapHistory = [];
+      }
+
+      // Check for TWO OPEN PALMS held up simultaneously (spaced apart) -> Move entire circuit of all pieces
+      const openPalms = classified.filter(hObj => hObj.gesture === 'OPEN_PALM');
+      if (openPalms.length >= 2) {
+        const avgPalm = (openPalms[0].palmSize + openPalms[1].palmSize) / 2;
+        const palmGap = Math.hypot(
+          openPalms[0].palmCenter.x - openPalms[1].palmCenter.x,
+          openPalms[0].palmCenter.y - openPalms[1].palmCenter.y
+        );
+        if (palmGap >= avgPalm * 0.95) {
+          cancelCvWireDrawing();
+          state.draggingCompId = null;
+          lastPinchState = false;
+
+          const midX = (openPalms[0].palmCenter.x + openPalms[1].palmCenter.x) / 2;
+          const midY = (openPalms[0].palmCenter.y + openPalms[1].palmCenter.y) / 2;
+
+          state.handCursor = {
+            x: midX,
+            y: midY,
+            gesture: 'TWO_PALM',
+            visible: true,
+            handsList: classified
+          };
+          document.getElementById('cvStatusLabel').textContent = '🙌 TWO PALMS: MOVING ENTIRE CIRCUIT';
+          handleTwoPalmCircuitMove(openPalms[0].palmCenter, openPalms[1].palmCenter);
+          return;
+        }
+      } else {
+        state.twoPalmAnchor = null;
+      }
+
+      // Check for FINGER SNAP gesture over a toggle switch
+      detectFingerSnapGesture(primary);
+
+      state.handCursor = {
+        x: primary.x,
+        y: primary.y,
+        gesture: primary.gesture,
+        visible: true,
+        handsList: classified
+      };
+
+      highlightCvTrayHover(primary.x, primary.y);
+
+      const statusLabel = document.getElementById('cvStatusLabel');
+
+      if (primary.gesture === 'POINT') {
+        // Index finger pointing: draw wires from node to node
+        state.thumbsUpStartTime = 0;
+        highlightCvDeleteBin(false);
+        state.draggingCompId = null;
+        lastPinchState = false;
+        statusLabel.textContent = state.cvDrawingWire
+          ? '☝️ POINTING: MOVE TO TARGET NODE'
+          : '☝️ POINTING: TOUCH NODE TO WIRE';
+        handlePointWireDrawing(primary.x, primary.y);
+      } else if (primary.gesture === 'PINCH') {
+        // Pinch: pick from on-screen component bar OR move existing component (or drag to Delete Bin)
+        state.thumbsUpStartTime = 0;
+        cancelCvWireDrawing();
+        statusLabel.textContent = '🤏 PINCHING: MOVE OR DRAG TO BIN';
+        handlePinchComponentMove(primary.x, primary.y, true);
+      } else if (primary.gesture === 'THUMBS_UP') {
+        // Thumbs Up: hold briefly to automatically submit circuit
+        cancelCvWireDrawing();
+        highlightCvDeleteBin(false);
+        state.draggingCompId = null;
+        lastPinchState = false;
+        detectThumbsUpGesture(primary);
+      } else {
+        // FIST or single OPEN_PALM: stop wire tracking & release pinched component
+        state.thumbsUpStartTime = 0;
+        cancelCvWireDrawing();
+        if (lastPinchState) {
+          handlePinchComponentMove(primary.x, primary.y, false);
+        }
+        highlightCvDeleteBin(false);
+        state.draggingCompId = null;
+        lastPinchState = false;
+        statusLabel.textContent = primary.gesture === 'FIST'
+          ? '✊ FIST: WIRE TRACKING PAUSED'
+          : '🖐️ PALM: 2 PALMS=MOVE ALL • CLAP=CLEAR';
+      }
+    }
+
+    // Thumbs Up Auto-Submit Detection (hold steady ~450ms to submit circuit)
+    function detectThumbsUpGesture(handObj) {
+      const now = Date.now();
+      const statusLabel = document.getElementById('cvStatusLabel');
+
+      if (!state.thumbsUpStartTime) {
+        state.thumbsUpStartTime = now;
+      }
+
+      const elapsed = now - state.thumbsUpStartTime;
+      if (elapsed >= 450 && now - state.lastThumbsUpTime >= 2500) {
+        state.lastThumbsUpTime = now;
+        state.thumbsUpStartTime = 0;
+        triggerThumbsUpSubmit(handObj.x, handObj.y);
+      } else if (now - state.lastThumbsUpTime >= 2500) {
+        const pct = Math.min(100, Math.round((elapsed / 450) * 100));
+        statusLabel.textContent = `👍 THUMBS UP: HOLDING TO SUBMIT (${pct}%)`;
+      }
+    }
+
+    function triggerThumbsUpSubmit(x, y) {
+      state.cvSnapEffects.push({ x, y, createdAt: Date.now(), label: 'THUMBS UP! SUBMITTED 👍' });
+      document.getElementById('cvStatusLabel').textContent = '👍 THUMBS UP: CIRCUIT SUBMITTED!';
+      showToast("👍 Thumbs Up detected! Submitting circuit to Ambit-AI...", "👍");
+      submitCircuitForReview();
+    }
+
+    // Two-Hand Clap Detection: hands start apart and rapidly clap together -> clears entire screen
+    function detectClapGesture(classified) {
+      const now = Date.now();
+      const h1 = classified[0];
+      const h2 = classified[1];
+      const avgPalm = (h1.palmSize + h2.palmSize) / 2;
+      const dist = Math.hypot(h1.palmCenter.x - h2.palmCenter.x, h1.palmCenter.y - h2.palmCenter.y);
+      const midX = (h1.palmCenter.x + h2.palmCenter.x) / 2;
+      const midY = (h1.palmCenter.y + h2.palmCenter.y) / 2;
+
+      state.clapHistory.push({ t: now, dist, avgPalm });
+      state.clapHistory = state.clapHistory.filter(entry => now - entry.t <= 500);
+
+      if (now - state.lastClapTime < 1500 || state.clapHistory.length < 2) return false;
+
+      const maxPrevDist = Math.max(...state.clapHistory.slice(0, -1).map(e => e.dist));
+      if (maxPrevDist > avgPalm * 1.35 && dist < avgPalm * 0.85) {
+        state.lastClapTime = now;
+        state.clapHistory = [];
+        triggerClapClear(midX, midY);
+        return true;
+      }
+      return false;
+    }
+
+    function triggerClapClear(x, y) {
+      state.twoPalmAnchor = null;
+      state.draggingCompId = null;
+      lastPinchState = false;
+      state.cvSnapEffects.push({ x, y, createdAt: Date.now(), label: 'CLAP! CLEAR 🧹' });
+      document.getElementById('cvStatusLabel').textContent = '👏 CLAP DETECTED: SCREEN CLEARED';
+      clearBoard(true);
+      showToast("👏 Clap detected! All circuit activity cleared!", "👏");
+    }
+
+    function cancelCvWireDrawing() {
+      if (state.cvDrawingWire || state.pendingPin) {
+        state.cvDrawingWire = null;
+        state.pendingPin = null;
+        document.getElementById('tempWirePath')?.classList.add('hidden');
+        renderCircuitBoard();
+      }
+    }
+
+    // 1) Pointing Index Finger Wire Drawing (starts at node, follows index tip, finishes at other node)
+    function handlePointWireDrawing(x, y) {
+      let nearPin = null;
+      for (const comp of state.components) {
+        const pins = getPinWorldPositions(comp);
+        for (const key of ['A', 'B']) {
+          if (Math.hypot(pins[key].x - x, pins[key].y - y) < 26) {
+            nearPin = { compId: comp.id, pinKey: key };
+            break;
+          }
+        }
+        if (nearPin) break;
+      }
+
+      if (!state.cvDrawingWire) {
+        // Start drawing a wire when pointed index finger touches a starting node
+        if (nearPin) {
+          state.cvDrawingWire = { fromComp: nearPin.compId, fromPin: nearPin.pinKey };
+          state.pendingPin = { compId: nearPin.compId, pinKey: nearPin.pinKey };
+          const tempPath = document.getElementById('tempWirePath');
+          tempPath.classList.remove('hidden');
+          tempPath.setAttribute('d', `M ${x} ${y} L ${x} ${y}`);
+          tempPath.setAttribute('stroke', WIRE_SPECS[state.selectedWireType].color);
+          playUiBeep(660);
+          renderCircuitBoard();
+          showToast("Wire started! Point index finger to target node...", "☝️");
+        }
+      } else {
+        // Update wire preview path following pointed index finger tip
+        const c1 = state.components.find(c => c.id === state.cvDrawingWire.fromComp);
+        if (!c1) {
+          cancelCvWireDrawing();
+          return;
+        }
+        const p1 = getPinWorldPositions(c1)[state.cvDrawingWire.fromPin];
+        const tempPath = document.getElementById('tempWirePath');
+        tempPath.classList.remove('hidden');
+        tempPath.setAttribute('d', `M ${p1.x} ${p1.y} L ${x} ${y}`);
+        tempPath.setAttribute('stroke', WIRE_SPECS[state.selectedWireType].color);
+
+        // Complete wire when pointed index finger reaches another node
+        if (nearPin && !(nearPin.compId === state.cvDrawingWire.fromComp && nearPin.pinKey === state.cvDrawingWire.fromPin)) {
+          const exists = state.wires.some(w =>
+            (w.fromComp === state.cvDrawingWire.fromComp && w.fromPin === state.cvDrawingWire.fromPin && w.toComp === nearPin.compId && w.toPin === nearPin.pinKey) ||
+            (w.toComp === state.cvDrawingWire.fromComp && w.toPin === state.cvDrawingWire.fromPin && w.fromComp === nearPin.compId && w.fromPin === nearPin.pinKey)
+          );
+          if (!exists) {
+            state.wires.push({
+              id: `wire_${state.nextId++}`,
+              fromComp: state.cvDrawingWire.fromComp,
+              fromPin: state.cvDrawingWire.fromPin,
+              toComp: nearPin.compId,
+              toPin: nearPin.pinKey,
+              wireType: state.selectedWireType
+            });
+            playUiBeep(840);
+            showToast("Wire connected!", "⚡");
+          }
+          cancelCvWireDrawing();
+          runCircuitSimulation();
+          renderCircuitBoard();
+        }
+      }
+    }
+
+    // 2) Pinch to Pick from On-Screen Component Tray OR Move Individual Component
+    function handlePinchComponentMove(x, y, isPinching) {
+      const stage = document.getElementById('workbenchStage');
+      const tray = document.getElementById('cvOnScreenTray');
+
+      if (isPinching && !lastPinchState) {
+        // First check if user pinched a tile on the on-screen CV component bar
+        const trayTile = getCvTrayTileAt(x, y);
+        if (trayTile) {
+          if (trayTile.dataset.cvSpawnType) {
+            const type = trayTile.dataset.cvSpawnType;
+            const spawnY = Math.max(55, y - 24);
+            const newComp = spawnComponent(type, Math.round(x / 12) * 12, Math.round(spawnY / 12) * 12);
+            state.selectedCompId = newComp.id;
+            state.draggingCompId = newComp.id;
+            playUiBeep(780);
+            showToast(`🤏 Picked ${type.toUpperCase()} — Pull onto canvas!`, "🤏");
+            lastPinchState = true;
+            return;
+          } else if (trayTile.dataset.cvWireType) {
+            selectWireType(trayTile.dataset.cvWireType);
+            lastPinchState = true;
+            return;
+          } else if (trayTile.dataset.cvResOhms) {
+            setResistorValue(Number(trayTile.dataset.cvResOhms));
+            lastPinchState = true;
+            return;
+          }
+        }
+
+        // Otherwise check if user pinched an existing component on the board
+        const hitComp = state.components.find(c => Math.hypot(c.x - x, c.y - y) < 46);
+        if (hitComp) {
+          state.selectedCompId = hitComp.id;
+          state.draggingCompId = hitComp.id;
+          playUiBeep(680);
+          renderCircuitBoard();
+        }
+      } else if (isPinching && lastPinchState && state.draggingCompId) {
+        const comp = state.components.find(c => c.id === state.draggingCompId);
+        if (comp && stage) {
+          comp.x = Math.max(42, Math.min(stage.clientWidth - 55, Math.round(x / 12) * 12));
+          comp.y = Math.max(45, Math.min(stage.clientHeight - 45, Math.round(y / 12) * 12));
+          const overBin = isPointOverDeleteBin(x, y) || isPointOverDeleteBin(comp.x, comp.y);
+          highlightCvDeleteBin(overBin);
+          if (overBin) {
+            document.getElementById('cvStatusLabel').textContent = '🗑️ RELEASE PINCH TO DELETE PIECE';
+          }
+          renderCircuitBoard();
+        }
+      } else if (!isPinching && lastPinchState) {
+        highlightCvDeleteBin(false);
+        if (state.draggingCompId && stage) {
+          const comp = state.components.find(c => c.id === state.draggingCompId);
+          const overBin = comp && (isPointOverDeleteBin(x, y) || isPointOverDeleteBin(comp.x, comp.y));
+
+          if (overBin && comp) {
+            const deletedId = comp.id;
+            const deletedType = comp.type.toUpperCase();
+            state.components = state.components.filter(c => c.id !== deletedId);
+            state.wires = state.wires.filter(w => w.fromComp !== deletedId && w.toComp !== deletedId);
+            if (state.selectedCompId === deletedId) state.selectedCompId = null;
+            state.draggingCompId = null;
+            state.cvSnapEffects.push({ x, y, createdAt: Date.now(), label: 'DELETED 🗑️' });
+            playUiBeep(340);
+            runCircuitSimulation();
+            renderCircuitBoard();
+            showToast(`🗑️ Deleted ${deletedType} in Delete Bin!`, "🗑️");
+            lastPinchState = false;
+            return;
+          }
+
+          // Otherwise ensure released component rests cleanly above the bottom tray
+          if (tray && !tray.classList.contains('hidden')) {
+            const maxBoardY = stage.clientHeight - tray.offsetHeight - 46;
+            if (comp && comp.y > maxBoardY) {
+              comp.y = Math.max(55, Math.round(maxBoardY / 12) * 12);
+              renderCircuitBoard();
+            }
+          }
+        }
+        state.draggingCompId = null;
+      }
+      lastPinchState = isPinching;
+    }
+
+    // 3) Finger Snap Over Toggle Switch (in CV Vision Mode)
+    function detectFingerSnapGesture(handObj) {
+      const now = Date.now();
+      state.handSnapHistory.push({
+        t: now,
+        tmRatio: handObj.thumbMiddleDist / handObj.palmSize,
+        x: handObj.x,
+        y: handObj.y
+      });
+      state.handSnapHistory = state.handSnapHistory.filter(item => now - item.t <= 300);
+
+      if (now - state.lastSnapTime < 550 || state.handSnapHistory.length < 3) return;
+
+      const minRatio = Math.min(...state.handSnapHistory.slice(0, -1).map(h => h.tmRatio));
+      const currRatio = handObj.thumbMiddleDist / handObj.palmSize;
+
+      if (minRatio < 0.42 && currRatio > 0.62) {
+        state.lastSnapTime = now;
+        state.handSnapHistory = [];
+        checkAndTriggerSnapAt(handObj.x, handObj.y);
+      }
+    }
+
+    function checkAndTriggerSnapAt(x, y) {
+      state.cvSnapEffects.push({ x, y, createdAt: Date.now() });
+
+      let nearestSwitch = null;
+      let bestDist = 85;
+      for (const comp of state.components) {
+        if (comp.type === 'switch') {
+          const d = Math.hypot(comp.x - x, comp.y - y);
+          if (d < bestDist) {
+            bestDist = d;
+            nearestSwitch = comp;
+          }
+        }
+      }
+
+      if (nearestSwitch) {
+        nearestSwitch.closed = !nearestSwitch.closed;
+        playUiBeep(nearestSwitch.closed ? 880 : 460);
+        runCircuitSimulation();
+        renderCircuitBoard();
+        showToast(`🫰 Finger Snap! Switch toggled ${nearestSwitch.closed ? 'ON' : 'OFF'}`, "🫰");
+      }
+    }
+
+    // 4) Holding Up Both Palms & Moving -> Move Entire Circuit of All Pieces
+    function handleTwoPalmCircuitMove(palm1, palm2) {
+      const midX = (palm1.x + palm2.x) / 2;
+      const midY = (palm1.y + palm2.y) / 2;
+
+      if (!state.twoPalmAnchor) {
+        state.twoPalmAnchor = { x: midX, y: midY };
+        return;
+      }
+
+      const dx = midX - state.twoPalmAnchor.x;
+      const dy = midY - state.twoPalmAnchor.y;
+      state.twoPalmAnchor = { x: midX, y: midY };
+
+      if (Math.hypot(dx, dy) < 0.5 || state.components.length === 0) return;
+
+      const stage = document.getElementById('workbenchStage');
+      const maxW = stage ? stage.clientWidth - 55 : 800;
+      const maxH = stage ? stage.clientHeight - 45 : 500;
+
+      let clampedDx = dx;
+      let clampedDy = dy;
+      state.components.forEach(c => {
+        if (c.x + clampedDx < 55) clampedDx = 55 - c.x;
+        if (c.x + clampedDx > maxW) clampedDx = maxW - c.x;
+        if (c.y + clampedDy < 45) clampedDy = 45 - c.y;
+        if (c.y + clampedDy > maxH) clampedDy = maxH - c.y;
+      });
+
+      state.components.forEach(c => {
+        c.x += clampedDx;
+        c.y += clampedDy;
+      });
+
+      renderCircuitBoard();
+    }
+
+    function startCvOverlayLoop() {
+      const canvas = document.getElementById('cvOverlayCanvas');
+      const ctx = canvas.getContext('2d');
+
+      const draw = () => {
+        if (state.appMode !== 'cv') return;
+        const stage = document.getElementById('workbenchStage');
+        if (canvas.width !== stage.clientWidth || canvas.height !== stage.clientHeight) {
+          canvas.width = stage.clientWidth;
+          canvas.height = stage.clientHeight;
+        }
+
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+        // Draw Y2K Corner Viewfinder Brackets
+        ctx.strokeStyle = '#00f0ff';
+        ctx.lineWidth = 2.5;
+        const pad = 14, len = 24;
+        ctx.beginPath(); ctx.moveTo(pad, pad + len); ctx.lineTo(pad, pad); ctx.lineTo(pad + len, pad); ctx.stroke();
+        ctx.beginPath(); ctx.moveTo(canvas.width - pad - len, pad); ctx.lineTo(canvas.width - pad, pad); ctx.lineTo(canvas.width - pad, pad + len); ctx.stroke();
+        ctx.beginPath(); ctx.moveTo(pad, canvas.height - pad - len); ctx.lineTo(pad, canvas.height - pad); ctx.lineTo(pad + len, canvas.height - pad); ctx.stroke();
+        ctx.beginPath(); ctx.moveTo(canvas.width - pad - len, canvas.height - pad); ctx.lineTo(canvas.width - pad, canvas.height - pad); ctx.lineTo(canvas.width - pad, canvas.height - pad - len); ctx.stroke();
+
+        // Draw Snap & Clap Ripple Effects
+        const now = Date.now();
+        state.cvSnapEffects = state.cvSnapEffects.filter(eff => now - eff.createdAt < 550);
+        state.cvSnapEffects.forEach(eff => {
+          const progress = (now - eff.createdAt) / 550;
+          ctx.beginPath();
+          ctx.arc(eff.x, eff.y, 16 + progress * 54, 0, Math.PI * 2);
+          ctx.strokeStyle = `rgba(255, 20, 147, ${1 - progress})`;
+          ctx.lineWidth = 3;
+          ctx.stroke();
+          ctx.font = 'bold 12px Orbitron, sans-serif';
+          ctx.fillStyle = `rgba(0, 240, 255, ${1 - progress})`;
+          ctx.fillText(eff.label || 'SNAP! ⚡', eff.x + 18, eff.y - 12);
+        });
+
+        // Draw Hand Skeletons & Gesture Reticles
+        if (state.handCursor.visible) {
+          const { x, y, gesture, handsList } = state.handCursor;
+
+          (handsList || []).forEach(hObj => {
+            if (hObj.landmarks) {
+              ctx.fillStyle = '#ff1493';
+              hObj.landmarks.forEach(lm => {
+                ctx.beginPath();
+                ctx.arc((1 - lm.x) * canvas.width, lm.y * canvas.height, 3, 0, Math.PI * 2);
+                ctx.fill();
+              });
+            }
+          });
+
+          if (gesture === 'TWO_PALM' && handsList && handsList.length >= 2) {
+            ctx.beginPath();
+            ctx.moveTo(handsList[0].x, handsList[0].y);
+            ctx.lineTo(handsList[1].x, handsList[1].y);
+            ctx.strokeStyle = '#ff1493';
+            ctx.lineWidth = 3;
+            ctx.setLineDash([6, 4]);
+            ctx.stroke();
+            ctx.setLineDash([]);
+          }
+
+          const reticleColor = gesture === 'POINT' ? '#00f0ff'
+                             : gesture === 'PINCH' ? '#ff1493'
+                             : gesture === 'TWO_PALM' ? '#ff69b4'
+                             : gesture === 'THUMBS_UP' ? '#10b981'
+                             : '#94a3b8';
+
+          ctx.beginPath();
+          ctx.arc(x, y, gesture === 'POINT' ? 11 : gesture === 'PINCH' ? 14 : 22, 0, Math.PI * 2);
+          ctx.strokeStyle = reticleColor;
+          ctx.lineWidth = 3;
+          ctx.stroke();
+
+          // Charging progress arc while holding Thumbs Up
+          if (gesture === 'THUMBS_UP' && state.thumbsUpStartTime > 0) {
+            const progress = Math.min(1, (Date.now() - state.thumbsUpStartTime) / 450);
+            ctx.beginPath();
+            ctx.arc(x, y, 27, -Math.PI / 2, -Math.PI / 2 + progress * Math.PI * 2);
+            ctx.strokeStyle = '#00f0ff';
+            ctx.lineWidth = 4;
+            ctx.stroke();
+          }
+
+          ctx.fillStyle = gesture === 'POINT' ? 'rgba(0, 240, 255, 0.35)'
+                        : gesture === 'PINCH' ? 'rgba(255, 20, 147, 0.35)'
+                        : gesture === 'THUMBS_UP' ? 'rgba(16, 185, 129, 0.35)'
+                        : 'rgba(148, 163, 184, 0.18)';
+          ctx.fill();
+
+          const labelMap = {
+            POINT: '☝️ POINT: WIRE MODE',
+            PINCH: '🤏 PINCH: MOVE / BIN',
+            TWO_PALM: '🙌 TWO PALMS: MOVE ALL',
+            THUMBS_UP: '👍 THUMBS UP: SUBMIT',
+            FIST: '✊ FIST: TRACKING OFF',
+            OPEN_PALM: '🖐️ PALM: TRACKING OFF'
+          };
+          ctx.font = 'bold 11px Orbitron, sans-serif';
+          ctx.fillStyle = reticleColor;
+          ctx.fillText(labelMap[gesture] || 'TRACKING', x + 20, y + 4);
+        }
+
+        cvAnimFrame = requestAnimationFrame(draw);
+      };
+      cvAnimFrame = requestAnimationFrame(draw);
+    }
+
+    /* ==========================================================================
+       12. GEMINI AI TUTOR EVALUATION ENGINE
+       ========================================================================== */
+    // Build structured summary of the student's current circuit for AI & Local evaluation
+    function serializeCircuitSnapshot() {
+      const mission = MISSIONS[state.currentMissionIdx];
+      const compsDesc = state.components.map(c => {
+        const extra = c.type === 'resistor' ? ` (${c.ohms}Ω)` : c.type === 'switch' ? ` (${c.closed ? 'CLOSED' : 'OPEN'})` : '';
+        const status = c.type.startsWith('led')
+          ? `[lit=${c.state.lit}, I=${c.state.currentMa.toFixed(1)}mA, overcurrent=${c.state.overcurrent}]`
+          : c.type === 'buzzer'
+          ? `[active=${c.state.active}]`
+          : (c.type === 'voltmeter' || c.type === 'ammeter')
+          ? `[reading=${c.state.reading.toFixed(2)}]`
+          : '';
+        return `- ${c.id}: ${c.type}${extra} ${status}`;
+      }).join('\n');
+
+      const wiresDesc = state.wires.map(w =>
+        `- ${w.fromComp} (pin ${w.fromPin}) <--> ${w.toComp} (pin ${w.toPin}) via ${WIRE_SPECS[w.wireType]?.name || w.wireType}`
+      ).join('\n');
+
+      return {
+        mission,
+        summaryText: `CURRENT TASK: ${mission.title} — "${mission.prompt}"
+MODE: ${state.appMode === 'cv' ? 'Computer Vision (Schematic Symbols)' : 'Digital Studio (Realistic)'}
+COMPONENTS PLACED (${state.components.length}):
+${compsDesc || '(None)'}
+WIRES CONNECTED (${state.wires.length}):
+${wiresDesc || '(None)'}`
+      };
+    }
+
+    async function submitCircuitForReview() {
+      runCircuitSimulation();
+      renderCircuitBoard();
+
+      const snapshot = serializeCircuitSnapshot();
+      const validation = snapshot.mission.validate(state);
+
+      const agentTextEl = document.getElementById('agentMessageText');
+      const moodTag = document.getElementById('agentMoodTag');
+      const nextBtn = document.getElementById('nextMissionQuickBtn');
+
+      moodTag.textContent = 'ANALYZING...';
+      agentTextEl.innerHTML = `<span class="animate-pulse">Scanning circuit topology, node voltages &amp; polarity...</span>`;
+      playUiBeep(720);
+
+      if (validation.passed) {
+        state.completedMissions.add(snapshot.mission.id);
+        nextBtn.classList.remove('hidden');
+      } else {
+        nextBtn.classList.add('hidden');
+      }
+
+      // Call Gemini API (gemini-3-flash-preview) with exponential backoff
+      const systemPrompt = `You are AMBIT-AI, an encouraging, futuristic Y2K electronics and circuit boarding tutor.
+Use the following pedagogy guidelines when teaching:
+${AMBIT_PEDAGOGY_GUIDELINES}
+
+Rules for your response:
+1. First, highlight specifically what the student did well on their board.
+2. Second, if the mission did not pass or has safety issues (like missing resistors, open loops, reversed polarity, or short circuits), clearly explain the exact electrical mistake and how to fix it.
+3. Keep your main response concise (3-5 sentences), warm, clear, and educational.`;
+
+      const userQuery = `${snapshot.summaryText}
+AUTOMATED PHYSICS CHECK RESULT: ${validation.passed ? 'PASSED' : 'NEEDS WORK'} — ${validation.reason}
+Please evaluate the student's circuit and teach them!`;
+
+      let aiReply = await callGeminiWithBackoff(userQuery, systemPrompt);
+
+      // Deterministic Local Tutor Fallback if API is offline or unreachable
+      if (!aiReply) {
+        aiReply = generateLocalTutorFeedback(snapshot, validation);
+      }
+
+      state.lastReportText = `MISSION: ${snapshot.mission.title}\nSTATUS: ${validation.passed ? '✅ COMPLETED' : '🔧 IN PROGRESS'}\n\n${aiReply}`;
+      document.getElementById('fullAgentReportBody').textContent = state.lastReportText;
+
+      moodTag.textContent = validation.passed ? 'MISSION CLEAR ★' : 'COACHING';
+      agentTextEl.innerHTML = validation.passed
+        ? `<strong class="text-cyan-500">★ Mission Clear!</strong> ${escapeHtml(aiReply)}`
+        : `<strong class="text-pink-500">⚡ Tutor Note:</strong> ${escapeHtml(aiReply)}`;
+
+      playUiBeep(validation.passed ? 880 : 480);
+    }
+
+    function generateLocalTutorFeedback(snapshot, validation) {
+      const hasBat = state.components.some(c => c.type === 'battery');
+      const hasRes = state.components.some(c => c.type === 'resistor');
+      const overcurrentLed = state.components.find(c => c.state.overcurrent);
+
+      let goodParts = [];
+      if (hasBat) goodParts.push("placing your 9V power source");
+      if (state.wires.length > 0) goodParts.push(`connecting ${state.wires.length} wire(s)`);
+      if (hasRes) goodParts.push("including a current-limiting resistor");
+
+      const praise = goodParts.length > 0
+        ? `Great job ${goodParts.join(" and ")}! `
+        : `Good start setting up your workbench! `;
+
+      if (validation.passed) {
+        const safetyTip = overcurrentLed
+          ? " One pro tip: try adding a 330Ω resistor in series so your LED lasts forever without overcurrent!"
+          : " Your current flow and component polarities are super clean.";
+        return `${praise}${validation.reason}${safetyTip} Click 'Next Task' whenever you're ready to level up!`;
+      } else {
+        return `${praise}However, ${validation.reason} Double-check that every wire connects from a (+) positive pin toward a (-) ground pin to form a complete loop.`;
+      }
+    }
+
+    async function askAgentQuestion() {
+      const input = document.getElementById('studentQuestionInput');
+      const q = input.value.trim();
+      if (!q) return;
+      input.value = '';
+
+      const reportBody = document.getElementById('fullAgentReportBody');
+      reportBody.textContent = 'Thinking...';
+
+      const snapshot = serializeCircuitSnapshot();
+      const systemPrompt = `You are AMBIT-AI, a friendly Y2K electronics tutor. Follow these pedagogy rules:\n${AMBIT_PEDAGOGY_GUIDELINES}\nAnswer the student's question clearly in 2-4 sentences based on their current circuit:\n${snapshot.summaryText}`;
+
+      const reply = await callGeminiWithBackoff(q, systemPrompt)
+        || "Tip: In series circuits, current flows along a single path—so bypassing a component with a wire across its pins lets current skip it! In parallel circuits, each branch gets full battery voltage.";
+
+      reportBody.textContent = `Q: ${q}\n\nAMBIT-AI: ${reply}`;
+      document.getElementById('agentMessageText').textContent = reply;
+    }
+
+    async function callGeminiWithBackoff(userQuery, systemPrompt) {
+      const apiKey = ""; // Runtime-injected environment key
+      if (!apiKey) return null;
+      const apiUrl = `https://generativelanguage.googleapis.com/v1beta/models/gemini-3-flash-preview:generateContent?key=${apiKey}`;
+
+      const payload = {
+        contents: [{ parts: [{ text: userQuery }] }],
+        systemInstruction: { parts: [{ text: systemPrompt }] }
+      };
+
+      const delays = [1000, 2000, 4000];
+      for (let attempt = 0; attempt <= delays.length; attempt++) {
+        try {
+          const response = await fetch(apiUrl, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(payload)
+          });
+          if (!response.ok) throw new Error(`HTTP ${response.status}`);
+          const result = await response.json();
+          const text = result?.candidates?.[0]?.content?.parts?.[0]?.text;
+          if (text) return text.trim();
+        } catch (err) {
+          if (attempt < delays.length) {
+            await new Promise(res => setTimeout(res, delays[attempt]));
+          }
+        }
+      }
+      return null;
+    }
+
+    /* ==========================================================================
+       13. MISSIONS NAVIGATION & GUIDED ONBOARDING TOUR
+       ========================================================================== */
+    function updateMissionBanner() {
+      const m = MISSIONS[state.currentMissionIdx];
+      document.getElementById('missionBadge').textContent = `MISSION 0${m.id} / 0${MISSIONS.length}`;
+      document.getElementById('missionShortTitle').textContent = m.prompt;
+      document.getElementById('agentMessageText').innerHTML = `<strong>${m.title}:</strong> ${m.prompt}`;
+      document.getElementById('nextMissionQuickBtn').classList.add('hidden');
+    }
+
+    function nextMission() {
+      if (state.currentMissionIdx < MISSIONS.length - 1) {
+        state.currentMissionIdx++;
+        updateMissionBanner();
+        playUiBeep(820);
+        showToast(`Loaded Mission ${state.currentMissionIdx + 1}!`, "🚀");
+      } else {
+        showToast("You completed all Ambit Academy missions! Enjoy Sandbox mode!", "🏆");
+      }
+    }
+
+    function openMissionsModal() {
+      const list = document.getElementById('missionsListContainer');
+      list.innerHTML = '';
+      MISSIONS.forEach((m, idx) => {
+        const done = state.completedMissions.has(m.id);
+        const active = idx === state.currentMissionIdx;
+        const card = document.createElement('div');
+        card.className = `rounded-2xl p-3.5 border ${active ? 'border-pink-500 bg-pink-500/10' : 'border-cyan-400/35 bg-white/40 dark:bg-black/30'} flex flex-col sm:flex-row sm:items-center justify-between gap-3`;
+        card.innerHTML = `
+          <div>
+            <div class="flex items-center gap-2">
+              <span class="font-y2k text-[10px] font-bold text-pink-500">${m.level}</span>
+              ${done ? '<span class="text-[10px] font-y2k px-2 py-0.5 rounded-full bg-cyan-400 text-slate-900 font-bold">COMPLETED ✓</span>' : ''}
+            </div>
+            <h4 class="font-y2k font-bold text-sm mt-0.5">${m.title}</h4>
+            <p class="text-xs opacity-85 mt-1">${m.prompt}</p>
+            <p class="text-[11px] text-cyan-600 dark:text-cyan-300 mt-1">💡 Hint: ${m.hint}</p>
+          </div>
+          <button onclick="selectMission(${idx})" class="y2k-btn-cyan rounded-xl px-3.5 py-2 text-xs font-y2k font-bold shrink-0">
+            ${active ? 'ACTIVE' : 'START'}
+          </button>
+        `;
+        list.appendChild(card);
+      });
+      document.getElementById('missionsModal').classList.remove('hidden');
+    }
+
+    function selectMission(idx) {
+      state.currentMissionIdx = idx;
+      updateMissionBanner();
+      closeModal('missionsModal');
+      playUiBeep(700);
+    }
+
+    function openAgentModal() {
+      document.getElementById('agentModal').classList.remove('hidden');
+    }
+
+    function openFeedbackHistoryModal() {
+      openAgentModal();
+    }
+
+    function closeModal(id) {
+      document.getElementById(id).classList.add('hidden');
+    }
+
+    // Guided Onboarding Walkthrough
+    const TOUR_STEPS = [
+      {
+        title: "Welcome to AMBIT OS v2.000 ✨",
+        body: "Learn real circuit boarding and electrical wiring in a Y2K cyber-lab! Toggle between Light and Dark cyan-pink themes anytime at the top right."
+      },
+      {
+        title: "2 Modes at the Bottom Dock 👁️ / 🖱️",
+        body: "Switch between Computer Vision Mode (pinch tray pieces onto the canvas, drag to the Delete Bin to remove, point index finger to wire, snap over switches, clap to clear, and show a Thumbs Up to submit) and Digital Studio Mode (realistic 3D components)."
+      },
+      {
+        title: "3 Wire Types & Real Physics ⚡",
+        body: "Pick Red (+22G), Black (-22G), or Y2K Flex Jumper wires, choose Resistor ranges (100Ω–10kΩ), and wire Batteries, LEDs, Buzzers, Switches, and Multimeters."
+      },
+      {
+        title: "Your Round AI Mentor Logo 🤖",
+        body: "Click 'Submit Circuit' after building each task! Your AI Agent at the bottom right will grade your wiring, point out mistakes, praise what you did well, and unlock harder challenges."
+      }
+    ];
+
+    function startTour(force = false) {
+      if (!force && localStorage.getItem('ambit_tour_seen')) return;
+      state.tourStep = 0;
+      renderTourStep();
+      document.getElementById('tourOverlay').classList.remove('hidden');
+    }
+
+    function renderTourStep() {
+      const step = TOUR_STEPS[state.tourStep];
+      document.getElementById('tourStepBadge').textContent = `GUIDE ${state.tourStep + 1} / ${TOUR_STEPS.length}`;
+      document.getElementById('tourTitle').textContent = step.title;
+      document.getElementById('tourBody').textContent = step.body;
+      document.getElementById('tourPrevBtn').style.visibility = state.tourStep === 0 ? 'hidden' : 'visible';
+      document.getElementById('tourNextBtn').textContent = state.tourStep === TOUR_STEPS.length - 1 ? 'START BUILDING ★' : 'NEXT →';
+    }
+
+    function nextTourStep() {
+      playUiBeep(660);
+      if (state.tourStep < TOUR_STEPS.length - 1) {
+        state.tourStep++;
+        renderTourStep();
+      } else {
+        endTour();
+      }
+    }
+
+    function prevTourStep() {
+      if (state.tourStep > 0) {
+        state.tourStep--;
+        renderTourStep();
+      }
+    }
+
+    function endTour() {
+      localStorage.setItem('ambit_tour_seen', '1');
+      document.getElementById('tourOverlay').classList.add('hidden');
+    }
+
+    let toastTimer = null;
+    function showToast(msg, icon = "✨") {
+      const banner = document.getElementById('toastBanner');
+      document.getElementById('toastText').textContent = msg;
+      document.getElementById('toastIcon').textContent = icon;
+      banner.classList.remove('hidden');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => banner.classList.add('hidden'), 3200);
+    }
+
+    function escapeHtml(str) {
+      return str.replace(/[&<>"']/g, m => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[m]));
+    }
+  </script>
+</body>
+</html>
